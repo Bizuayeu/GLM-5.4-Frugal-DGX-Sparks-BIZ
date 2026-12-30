@@ -96,10 +96,10 @@ class Scripts(unittest.TestCase):
         return self.dir / h / "repo"
 
     def serve(self, *args, h="h0", **kw):
-        return subprocess.run(["bash", "scripts/serve.sh", *args], cwd=self.repo(h), env=self.env, capture_output=True, text=True, timeout=30, **kw)
+        return subprocess.run(["bash", "scripts/serve.sh", *args], check=False, cwd=self.repo(h), env=self.env, capture_output=True, text=True, timeout=30, **kw)
 
     def cluster(self, command):
-        return subprocess.run(["bash", "scripts/cluster.sh", "state/site.env", command], cwd=self.repo(), env=self.env, capture_output=True, text=True, timeout=90)
+        return subprocess.run(["bash", "scripts/cluster.sh", "state/site.env", command], check=False, cwd=self.repo(), env=self.env, capture_output=True, text=True, timeout=90)
 
     def edit(self, old, new, h="h0"):
         f = self.repo(h) / "state" / "site.env"

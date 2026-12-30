@@ -85,7 +85,7 @@ class Plan(unittest.TestCase):
     def test_the_script_writes_the_same_plan(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "plan.json"
-            r = subprocess.run([sys.executable, ROOT / "quantize" / "make_plan.py", ROOT / "quantize" / "experts.npy", out], capture_output=True, text=True)
+            r = subprocess.run([sys.executable, ROOT / "quantize" / "make_plan.py", ROOT / "quantize" / "experts.npy", out], check=False, capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn("12.1% of all", r.stdout)
             self.assertEqual(out.read_bytes(), (ROOT / "quantize" / "plan.json").read_bytes())
