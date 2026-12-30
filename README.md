@@ -11,7 +11,7 @@ GLM-5.4 has 754 billion weights. This recipe runs it on three GB10 systems (DGX 
 | Context | 1,048,576 tokens, one conversation at a time |
 | Reading | 32,000 tokens in two and a half minutes, 1,000,000 in 2 h 20 min |
 | Decode | 10 tok/s without drafts, about 18 in chat with them |
-| Distance from the original model | KL 0.0437 over four short texts; 0.0464 with a BF16 cache |
+| Distance from the original model | KL 0.0447 over four short texts; 0.0477 with a BF16 cache |
 
 ## Who it is for
 
@@ -44,7 +44,7 @@ As released in MXFP8, with a BF16 cache, the model would need 338 GiB on each of
 
 The answers were compared, row by row, with a plain program that runs the BF16 release. [Validation](docs/validation.md) has the tables and what they cannot show. In brief:
 
-- The 4.5-bit cache is part of this recipe's design, and the weights are meant to run with it. With it, the answers are about as close to the original model as with a BF16 cache: a KL of 0.0437 and 0.0464 over four short texts. Its 8-bit keys were still in E4M3 then. Most of the difference comes from one text that the model seems to know by heart.
+- The 4.5-bit cache is part of this recipe's design, and the weights are meant to run with it. With it, the answers are about as close to the original model as with a BF16 cache: a KL of 0.0447 and 0.0477 over four short texts. Text by text it varies: the Japanese one is a little further away with the 4.5-bit cache (0.0422 against 0.0389). Most of the distance comes from one English text that the model seems to know by heart.
 - On long texts, 16,000 tokens each, the answers with the two caches lie a KL of 0.0097 apart.
 - It finds all 12 facts hidden in a million tokens, and says "none" for the two that are not there.
 - Asked to combine three facts from far apart, it gets 12 of 16 at a million tokens and 15 or 16 at 100,000. A BF16 cache falls off in the same way, as far as it fits.

@@ -2,7 +2,7 @@
 
 [日本語](validation.ja.md)
 
-The engine's answers here come from one set of three GB10s, between 26 and 28 December 2026, on the development branches of that week. The reference ran on a fourth. The answers are greedy and one conversation at a time unless a line says otherwise.
+The engine's answers here come from one set of three GB10s, between 26 and 31 December 2026, on the development branches of that week. The reference ran on a fourth. The answers are greedy and one conversation at a time unless a line says otherwise.
 
 ## The yardstick
 
@@ -15,30 +15,33 @@ The published MXFP8 release does not fit three GB10s, so there is no "original" 
 
 ## The weights
 
-TFQ v6 experts at 3.2 bits a weight, everything else MXFP8, a BF16 cache:
+The published pack with this recipe's settings, the 4.5-bit cache included:
 
 | Text | Rows | KL | Same best token | NLL here | NLL of the reference |
 |---|---|---|---|---|---|
-| Zig code | 4,095 | 0.0193 | 96.4% | 0.6315 | 0.6283 |
-| English, WikiText-2 | 4,095 | 0.1147 | 93.3% | 0.3364 | 0.2475 |
-| Japanese prose | 4,095 | 0.0406 | 91.2% | 1.4323 | 1.4357 |
-| A made-up table, then questions about it | 3,873 | 0.0092 | 78.0% | 1.3566 | 1.3463 |
-| **All** | 16,158 | **0.0464** | | | |
+| Zig code | 4,095 | 0.0185 | 96.2% | 0.6245 | 0.6283 |
+| English, WikiText-2 | 4,095 | 0.1069 | 93.9% | 0.3274 | 0.2475 |
+| Japanese prose | 4,095 | 0.0422 | 90.5% | 1.4338 | 1.4357 |
+| A made-up table, then questions about it | 3,873 | 0.0092 | 79.2% | 1.3543 | 1.3463 |
+| **All** | 16,158 | **0.0447** | | | |
 
-The English text is the weak spot. The model seems to know it by heart (NLL 0.25), and part of that is lost. The expert allocation was chosen on these same four texts, so other texts may lose a little more.
+The English text is the weak spot. The model seems to know it by heart (NLL 0.25), and part of that is lost. The expert allocation was chosen on these same four texts, so other texts may lose a little more. An earlier run, with a BF16 cache and `o_proj` still in MXFP8, gave 0.0464.
 
 **`o_proj` at 6.0 bits** changes nothing we can see. Against the answers with a BF16 `o_proj`, over 48,000 rows, it gives a KL of 0.0091, and the MXFP8 one 0.0096. With the 4.5-bit cache on top, the two give 0.0099 and 0.0101.
 
 ## The cache
 
-The 4.5-bit cache is part of this recipe's design, so what counts is the distance from the original model. The four short texts above, against the reference, with the same weights:
+The 4.5-bit cache is part of this recipe's design, so what counts is the distance from the original model. The four short texts above, against the reference, on the same build with nothing but the cache changed:
 
-| Cache | KL |
-|---|---|
-| **4.5 bits (used)** | **0.0437** |
-| BF16 | 0.0464 |
+| Text | 4.5 bits (used) | BF16 | Difference |
+|---|---|---|---|
+| Zig code | 0.0185 | 0.0182 | +0.0003 ± 0.0005 |
+| English, WikiText-2 | 0.1069 | 0.1229 | −0.0160 ± 0.0068 |
+| Japanese prose | 0.0422 | 0.0389 | +0.0033 ± 0.0010 |
+| The table and its questions | 0.0092 | 0.0088 | +0.0004 ± 0.0002 |
+| **All** | **0.0447** | **0.0477** | −0.0030 ± 0.0018 |
 
-The two are about as close (the difference is −0.0027 ± 0.0011). Do not read the lower value as a gain. The 8-bit keys were still in E4M3 for this.
+Over all rows the two are about as close. That average leans on the English text. The other three are a little further from the original with the 4.5-bit cache, and for Japanese the step is more than three standard errors. So do not read the lower average as a gain. Steps of this size also come from elsewhere: a new `o_proj` and a newer build moved the BF16 figure from 0.0464 to 0.0477 (+0.0013 ± 0.0017).
 
 The two caches can also be compared with each other. The 4.5-bit one stores 360 bytes a row instead of 1,152, and how those bytes are used decides how far it lies from the BF16 one. Three long texts (code, English, Japanese; 16,000 rows each):
 
