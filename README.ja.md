@@ -58,7 +58,8 @@ BF16 版をそのまま通すプログラムを作り、答えを 1 行ずつ比
 |---|---|
 | TFQ v6 の expert、MXFP8 の重み、expert と投機の高速化 | `main` に入った |
 | TFQ v6 の `o_proj` | `main` に入った（[#12376](https://github.com/ashhart/TensorFold/pull/12376)） |
-| GLM-5.4 のループと配信 | [#12422](https://github.com/ashhart/TensorFold/pull/12422) と [#12724](https://github.com/ashhart/TensorFold/pull/12724)（@ajensenwaud） |
+| GLM-5.4 のループ | `main` に入った（[#12422](https://github.com/ashhart/TensorFold/pull/12422)、@ajensenwaud） |
+| GLM-5.4 の配信 | [#12724](https://github.com/ashhart/TensorFold/pull/12724)（@ajensenwaud） |
 | 3 台で分ける KV | [#12434](https://github.com/ashhart/TensorFold/pull/12434) |
 | 4.5 bit の KV | [#12453](https://github.com/ashhart/TensorFold/pull/12453)。TensorFold が受け入れるかは[まだ決まっていない](https://github.com/ashhart/TensorFold/issues/12334) |
 

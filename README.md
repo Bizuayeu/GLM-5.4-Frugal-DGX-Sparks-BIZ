@@ -58,7 +58,8 @@ The engine is a [development branch](https://github.com/Bizuayeu/TensorFold/tree
 |---|---|
 | Experts in TFQ v6, MXFP8 weights, faster experts and drafts | in `main` |
 | `o_proj` in TFQ v6 | in `main` ([#12376](https://github.com/ashhart/TensorFold/pull/12376)) |
-| GLM-5.4's loop, and serving it | [#12422](https://github.com/ashhart/TensorFold/pull/12422) and [#12724](https://github.com/ashhart/TensorFold/pull/12724), by @ajensenwaud |
+| GLM-5.4's loop | in `main` ([#12422](https://github.com/ashhart/TensorFold/pull/12422), by @ajensenwaud) |
+| Serving GLM-5.4 | [#12724](https://github.com/ashhart/TensorFold/pull/12724), by @ajensenwaud |
 | The cache divided over three machines | [#12434](https://github.com/ashhart/TensorFold/pull/12434) |
 | The cache at 4.5 bits | [#12453](https://github.com/ashhart/TensorFold/pull/12453); whether TensorFold takes it is [open](https://github.com/ashhart/TensorFold/issues/12334) |
 
