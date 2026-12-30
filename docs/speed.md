@@ -8,18 +8,18 @@ All figures are from three GB10s joined in a ring, one conversation at a time, g
 
 | | Prompt | Decode, no drafts | Decode with DFlash 2 |
 |---|---|---|---|
-| Short prompts | | 10.2 tok/s | about 17 to 19 tok/s in chat¹ |
+| Short prompts | | 10.2 tok/s | about 18 tok/s in chat¹ |
 | After 32,000 tokens | 207 tok/s | 9.0 | depends on the text |
 | After 128,000 tokens² | 192 | 8.7 | depends on the text |
 | After 1,000,000 tokens | 116 to 119 | 8.0 | 20.8 on an answer in list form |
 
-¹ Eight chats of up to 384 tokens, measured with an undivided BF16 cache (20.3) and with divided FP4 rows (18.8), not yet with this recipe's own cache. With the BF16 cache, one machine ran part of every launch at 2,000 instead of 2,200 MHz.
+¹ Eight chats of 384 tokens each, all tokens over all seconds, the wait for the first token included: 17.9 in both launches with this recipe's settings, from 15.8 (everyday advice) to 24.3 (worked arithmetic). One machine lowered its clock during the last two chats of the second launch. An undivided BF16 cache gave 20.3, but it leaves no room for a long context.
 
 ² One machine lowered its clock during this run. The rows for 32,000 and 128,000 tokens were measured with room for 135,168 tokens and E4M3 keys; with room for a million, 32,000 tokens gave 204 and 8.85 tok/s.
 
 - **Reading is the long part.** 32,000 tokens take about two and a half minutes, 100,000 about eight and a half, a million two hours and twenty minutes. The divided cache keeps no finished prompts, so every new message in a conversation reads all of it again.
 - **Longer prompts read more slowly.** Of the time for a million tokens, somewhat under half grows with the square of the length. That comes from a fit to four lengths.
-- **Drafts help most where the text is predictable.** By kind of chat, a round kept from 5.2 tokens (worked arithmetic) down to 2.4 (a short story), with DFlash 2 at 4 bits.
+- **Drafts help most where the text is predictable.** By kind of chat, a round kept from 5.4 tokens (worked arithmetic) down to 2.5 (everyday advice), with DFlash 2 at 4 bits.
 
 ## What a token is made of
 
@@ -46,6 +46,7 @@ Each row is that one change, in and out, on this model. The RDMA row is the exce
 | Check 2 to 8 drafted tokens with the kernels for one | chats with drafts +14% | 2 | `main` ([#12230](https://github.com/ashhart/TensorFold/pull/12230)) |
 | Run an expert's gate and up matrices side by side | decode without drafts +10% | 2 | `main` ([#12229](https://github.com/ashhart/TensorFold/pull/12229)) |
 | DFlash 2 at 4 bits instead of the model's MTP layer | chats +19% (17.1 against 14.4 tok/s) | 2 and 1 | this recipe's engine |
+| Read the next weights ahead into the GPU's cache, at two places in a layer | chats with drafts +2.6% (17.4 to 17.9 tok/s), the same text | 2 | this recipe's engine, on by default |
 | At a temperature, draw the drafts at the same one | chats at temperature 1 +3%, the same text | 2 and 1 | `TF_GLM_DRAFT_NOISE=1` |
 | Two attention matrices divided over the machines | 4 ms a token less | 1 | `main` ([#11809](https://github.com/ashhart/TensorFold/pull/11809)), `TF_GLM_DSA_COLUMNS=1` |
 | Small sums over RDMA | the divided cache adds 18 ms a token, not 34 | 1 | `TF_ROCE=1` |
@@ -56,6 +57,7 @@ Each row is that one change, in and out, on this model. The RDMA row is the exce
 - **Gathering four layers' cache rows in one exchange.** Exchanges a token fell from 106 to about 20, and the speed stayed where it was. The time went into the exchanges themselves, not their number; `TF_ROCE=1` was the answer.
 - **Several people at once on three machines.** Four chats at the same time gave 20.0 to 20.1 tok/s in all, what one gives alone: the engine takes a looped model's streams in turn. Computing them together (`TF_GLM_SHARED=1`) gave 28.6 to 28.9, but it needs an undivided cache, which leaves no room for a long context. Three machines are for one person. For more, use four.
 - **Draft lengths by times measured at the start** (`TF_GLM_PRICED_WINDOWS=1`). Chats ran 2% slower: it drafts further, and 68% of the drafts landed instead of 80%.
+- **Wider copying of earlier text as drafts** (`TF_GLM_COPIES=1`). Two launches each way, the same text. Six tasks that hand back a given text with small changes ran at 28.4 and 28.7 tok/s with it, 28.6 and 28.6 without. Eight chats ran at 17.5 and 17.7 with it, 17.6 and 17.9 without.
 - **Finer cache rows.** 6.0 bits a value instead of 4.5 answered no better at a million tokens ([validation](validation.md#a-million-tokens)).
 
 ## Heat

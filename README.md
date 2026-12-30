@@ -10,7 +10,7 @@ GLM-5.4 has 754 billion weights. This recipe runs it on three GB10 systems (DGX 
 | Weights | [GLM-5.4-TFQ6-3.2bpw-A8](https://huggingface.co/Bizuayeu/GLM-5.4-TFQ6-3.2bpw-A8), 303 GiB |
 | Context | 1,048,576 tokens, one conversation at a time |
 | Reading | 32,000 tokens in two and a half minutes, 1,000,000 in 2 h 20 min |
-| Decode | 10 tok/s without drafts, about 17 to 19 in chat with them |
+| Decode | 10 tok/s without drafts, about 18 in chat with them |
 | Distance from the original model | KL 0.0437 over four short texts; 0.0464 with a BF16 cache |
 
 ## Who it is for
