@@ -10,7 +10,7 @@ GLM-5.4 の重みは 7,540 億個あります。このレシピは、それを G
 | 重み | [GLM-5.4-TFQ6-3.2bpw-A8](https://huggingface.co/Bizuayeu/GLM-5.4-TFQ6-3.2bpw-A8)、303 GiB |
 | 文脈 | 1,048,576 トークン、会話は 1 本ずつ |
 | 読み込み | 32,000 トークンを 2 分半、1,000,000 トークンを 2 時間 20 分 |
-| 生成 | 投機なしで 10 tok/s、投機ありの会話で約 17〜19 tok/s |
+| 生成 | 投機なしで 10 tok/s、投機ありの会話で約 16〜18 tok/s |
 | 損 | BF16 版に対する KL が、4 本の文で 0.046 |
 
 ## 向いている使い方
@@ -28,7 +28,7 @@ GLM-5.4 の重みは 7,540 億個あります。このレシピは、それを G
 ```bash
 git clone https://github.com/Bizuayeu/GLM-5.4-Frugal-DGX-Sparks-BIZ && cd GLM-5.4-Frugal-DGX-Sparks-BIZ
 bash scripts/build.sh                                 # 1 台で。できた state/engine をほかの 2 台へ写す
-cp examples/site.env state/site.env                   # 自分の値にする
+mkdir -p state && cp examples/site.env state/site.env # 自分の値にする
 bash scripts/cluster.sh state/site.env start
 ```
 
@@ -44,8 +44,8 @@ bash scripts/cluster.sh state/site.env start
 
 BF16 版をそのまま通すプログラムを作り、答えを 1 行ずつ比べました。表と、そこから言えない事は[検証](docs/validation.ja.md)にあります。要点は次のとおりです。
 
-- 量子化した重みの損は、KL で 0.046 です。大半は、モデルが暗記していると見られる 1 本の文で出ました。長い文では、4.5 bit の KV の答えは、BF16 の KV の答えと KL で 0.0097 違います。
-- 100 万トークンに隠した事実を、14 個中 14 個見つけます。
+- 量子化した重みの損は、KL で 0.046 です。大半は、モデルが暗記していると見られる 1 本の文で出ました。長い文（1 本 16,000 トークン）では、4.5 bit の KV の答えは、BF16 の KV の答えと KL で 0.0097 違います。
+- 100 万トークンに隠した 12 個の事実を全部見つけ、どこにも書いていない 2 個には「none」と答えます。
 - 離れた 3 つの事実を組み合わせる問いは、100 万トークンで 16 問中 12 問、10 万トークンで 15〜16 問の正解です。BF16 の KV でも、載る長さまでは同じように落ちます。
 - コードや推論のベンチマークは、まだ回していません。
 
@@ -55,7 +55,8 @@ BF16 版をそのまま通すプログラムを作り、答えを 1 行ずつ比
 
 | 部品 | 状態 |
 |---|---|
-| TFQ v6 の expert、MXFP8 の重み、expert と投機の高速化 | `main` に入った |
+| TFQ v6 の expert、MXFP8 の重み、expert の高速化 | `main` に入った |
+| 下書きの検証の高速化 | `main` に入った（[#12230](https://github.com/ashhart/TensorFold/pull/12230)）。このレシピのエンジンにはまだ無い |
 | TFQ v6 の `o_proj` | [#12376](https://github.com/ashhart/TensorFold/pull/12376) |
 | GLM-5.4 のループ | [#12422](https://github.com/ashhart/TensorFold/pull/12422)（@ajensenwaud） |
 | 3 台で分ける KV | [#12434](https://github.com/ashhart/TensorFold/pull/12434) |

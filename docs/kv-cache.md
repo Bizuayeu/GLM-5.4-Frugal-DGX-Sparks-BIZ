@@ -21,7 +21,7 @@ A row takes 360 bytes instead of 1,152.
 - **Index key:** the model's own definition turns the key and the query by a Hadamard transform before it compares them. The int8 values are the turned ones, so nothing has to be turned back. A key shrinks from 256 bytes to 132.
 - **The newest 64 rows are read in BF16** from a small ring. Of the steps measured, this one gained the most accuracy ([validation](validation.md#the-cache)).
 
-E4M3 is the usual 8-bit choice for keys. Choosing 0.2% of the rows, the share that 2,048 of a million is, E4M3 index keys pick 2.39% of the rows differently from float32 keys. The int8 keys used here pick 0.95%, and BF16 keys 0.16%.
+Our first index keys were in E4M3. We compared the two choices at the share that 2,048 rows of a million are, 0.2%, by picking 8 rows of 4,096: E4M3 keys pick 2.39% of the rows differently from float32 keys, the int8 keys used here 0.95%, and BF16 keys 0.16%. The same count over a million real rows has not been made.
 
 ## The division
 
@@ -34,7 +34,7 @@ BF16 index keys cannot be divided this way: the comparison applies the position 
 
 ## What it costs
 
-After 32,000 tokens, without drafts, on the same build and settings:
+After 32,000 tokens, without drafts, on the same build and settings. For this comparison the caches had room for 135,168 tokens, the 8-bit keys were still in E4M3 and `o_proj` in MXFP8:
 
 | Cache | Prompt | Decode |
 |---|---|---|
@@ -42,7 +42,7 @@ After 32,000 tokens, without drafts, on the same build and settings:
 | FP4 rows, divided | 234 and 233 | 9.5 |
 | **TFQ v6 rows at 4.5 bits, divided (used)** | 207 and 207 | 9.0 |
 
-Dividing costs about 12% of the decode speed, and the finer rows another 5%, with 11% of the prompt speed. The small exchanges need RDMA (`TF_ROCE=1`); over the default path, the divided cache added 34 ms to a token instead of 18.
+Dividing costs about 12% of the decode speed, or 12 ms a token, and the finer rows another 5%, with 11% of the prompt speed. With room for a million tokens instead, the last row gave 204 and 8.85. The small exchanges need RDMA (`TF_ROCE=1`): over the default path, an earlier build lost 34 ms a token to the division.
 
 ## Limits
 

@@ -2,7 +2,7 @@
 
 [日本語](validation.ja.md)
 
-Every number here comes from one set of three GB10s, between 26 and 28 December 2026, on the development branches of that week. The answers are greedy and one conversation at a time unless a line says otherwise.
+The engine's answers here come from one set of three GB10s, between 26 and 28 December 2026, on the development branches of that week. The reference ran on a fourth. The answers are greedy and one conversation at a time unless a line says otherwise.
 
 ## The yardstick
 
@@ -11,7 +11,7 @@ The published MXFP8 release does not fit three GB10s, so there is no "original" 
 - **KL** compares the two, row by row, over those 20 tokens and one bucket for all the rest. The true KL is a little higher.
 - **Zero is not the target.** This model amplifies rounding. The same program in float64 and in float32 already differs from itself by a KL of 0.0097 on the Japanese text, with the same best token on 96% of the rows.
 - **±** is a standard error over blocks of 64 rows, since neighbouring rows are not independent.
-- Where a comparison has a pass line, the line was written down before the run.
+- Where a comparison has a pass line, the line was written down before the run. One was missed: with a 4-bit cache, the numpy program differed from its BF16 run by a KL of 0.0282, and the line was 0.025. That line had not allowed for the 0.0097 that rounding alone gives. We went on, and measured the cache again on the machines, below.
 
 ## The weights
 
@@ -46,7 +46,7 @@ The cache stores 360 bytes a row instead of 1,152. Three long texts (code, Engli
 
 ## Speculation
 
-Drafting may only change the speed. With DFlash2 at 4 bits, eight short chats of up to 384 tokens, and the replies after 32,000 and 128,000 tokens, are the same text as without drafts. So are both replies of the million-token run below.
+Drafting may only change the speed. With DFlash2 at 4 bits, eight short chats of up to 384 tokens are the same text as without drafts. So are the 96 tokens after prompts of 32,000 and 128,000, and two whole answers to the combining questions below, one after 957 tokens and one after a million.
 
 ## A million tokens
 
@@ -68,10 +68,12 @@ The notes stand out from the text around them, so this is an easy test. The keys
 | About 1,000 (two prompts) | 16, 16 | 16, 16 | 16, 16 |
 | 100,000 (two) | 15, 15 | 16, 15 | 16, 15 |
 | 300,000 (two) | 4, 13 | 11, 14 | 2, not run |
-| 1,000,000 (one) | does not fit | 12 | 10 |
+| 1,000,000 (one) | does not fit | 12¹ | 10 |
+
+¹ With the int8 keys this recipe uses. The other 4.5-bit and 6.0-bit runs had E4M3 keys.
 
 - **Answers get worse between 100,000 and 300,000 tokens**, with a BF16 cache too. Finer rows do not bring them back. Nothing here says that the 4.5-bit cache is the cause.
-- **The score mostly shows whether the model gives up.** On the first 300,000-token prompt, the BF16 run answered "none" to nine questions and the 6.0-bit run to fifteen, without looking further.
+- **A low score need not mean that the facts were not found.** On the first 300,000-token prompt, the 6.0-bit run collected the people, the buildings and the numbers in its reasoning, then answered "none" to 15 of 16. The BF16 run answered "none" to nine.
 - **Three of the four misses at a million tokens** are questions with a missing note, answered from another note with a similar name.
 - One greedy run each. Do not rank the caches by this table.
 

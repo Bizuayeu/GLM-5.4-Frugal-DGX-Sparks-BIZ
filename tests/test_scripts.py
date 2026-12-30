@@ -140,8 +140,17 @@ class Scripts(unittest.TestCase):
         self.assertIn("rank 1 of 3, master 192.0.2.10, context 1048576", lines[0])
         for part in ("--tp 3 --rank 1 --master 192.0.2.10 --master-port 29583", "--context 1048576 --parallel 1 --prompt-cache-gib 0", "--drafter-bits 4", "--max-tokens 99"):
             self.assertIn(part, lines[1])
+        self.assertNotIn("--no-drafts", lines[1])
         self.assertEqual(lines[2].split(), ["env", "tfq4.5", "=fabric0", "1"])
         self.assertIn("rank 1 ended", rest)
+
+    def test_drafts_off(self):
+        self.edit("PORT=", "DRAFTS=0\nPORT=")
+        (self.repo() / "refuse").touch()
+        out = self.serve("1", "state/site.env").stdout
+        self.assertIn("drafts off", out)
+        self.assertIn("--no-drafts", out)
+        self.assertNotIn("--drafter", out)
 
     def test_the_guard_stops_its_own_engine(self):
         p = subprocess.Popen(["bash", "scripts/serve.sh", "2", "state/site.env"], cwd=self.repo(), env=self.env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -179,6 +188,15 @@ class Scripts(unittest.TestCase):
         self.assertIn("config/tp3.env", r.stdout)
         self.env["NEED_GIB"] = "9999"
         self.assertIn("a start needs 9999 GiB available", self.cluster("start").stdout)
+
+    def test_a_shorter_context_needs_less(self):
+        del self.env["NEED_GIB"]
+        awk = self.dir / "bin" / "awk"  # check's own reading of /proc/meminfo: 1 GiB
+        awk.write_text("#!/usr/bin/env bash\necho 1\n")
+        awk.chmod(0o755)
+        self.assertIn("a start needs 115 GiB available", self.cluster("check").stdout)
+        self.edit("PORT=", "CONTEXT=100000\nPORT=")
+        self.assertIn("a start needs 106 GiB available", self.cluster("check").stdout)
 
 
 # pgrep and pkill over the processes whose working folder is this host's: three machines on one

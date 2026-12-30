@@ -30,18 +30,18 @@ The gate, up and down matrices of one expert always have the same rate.
 
 **How "chosen least" was counted.** A [numpy run of the BF16 release](https://github.com/Bizuayeu/TensorFold/tree/glm54-reference) read four texts (Japanese prose, English, Zig code and a table with questions; 16,162 tokens) and counted every router choice, layer by layer. [`quantize/experts.npy`](../quantize/experts.npy) holds the counts. The 2.5-bit half takes 26.5% of the choices in its own layers, from 16.4% to 36.8% a layer. Of all choices, with the loop's layers counted twice, it is 12.1%.
 
-**Count on texts like yours.** Experts specialize. If you count on English alone, the experts that carry Japanese or a technical field fall into the lower half. The four texts here are also the ones the loss was measured on, so the loss on other texts may be a little higher than the table on the model card says.
+**Count on texts like yours.** Experts specialize. If you count on English alone, we expect the experts that carry Japanese or a technical field to fall into the lower half; we have not tried it. The four texts here are also the ones the loss was measured on, so the loss on other texts may be a little higher than the table on the model card says.
 
 ## Steps
 
-You need one GB10 or more, about 1.5 TB of disk for the BF16 release and 300 GB for the result.
+You need one GB10 or more, about 1.5 TB of disk for the BF16 release and 330 GB for the result. Step 6 reads the MXFP8 release, about 780 GB more. If that does not fit, make the experts and `o_proj` first and delete the BF16 release.
 
 1. **Get the source.** `hf download zai-org/GLM-5.4-BF16 --revision a546af7b525aac32187222e5fcff6a67ed960a08 --local-dir glm54-bf16`
 2. **Build the converter.** We used TFQ at `b907ad6`, which is its `main` at `b937a2f` plus a `--kv4` flag that this recipe does not set:
 
    ```bash
    git clone https://github.com/ashhart/TFQ && git -C TFQ checkout b937a2ffdd98130b28501203f6a86dd2aec7dec5
-   make -C TFQ CUDA_ARCH=sm_121 NVCC=/usr/local/cuda/bin/nvcc build/tfq6-moe-convert-cuda build/tfq3-inspect
+   make -C TFQ CUDA_ARCH=sm_121 NVCC=/usr/local/cuda/bin/nvcc build/tfq6-moe-convert-cuda build/tfq6-convert-cuda build/tfq3-inspect
    ```
 
 3. **Write the plan**, or take ours, [`quantize/plan.json`](../quantize/plan.json). `python quantize/make_plan.py quantize/experts.npy plan.json` gives the same bytes.
@@ -52,8 +52,8 @@ You need one GB10 or more, about 1.5 TB of disk for the BF16 release and 300 GB 
    ```
 
    The script checks each shard's checksums and goes on where it stopped. With three GB10s, copying the source to them included, our run took about four and a half hours.
-5. **Check a layer against the source.** The converter prints the SNR of what it wrote. We also decoded layers with TFQ's Python reader, which shares no code with the converter, and compared each matrix with the BF16 one. The two SNRs agreed to 0.01 dB. A matrix written under the wrong name would show here, not in the checksums.
-6. **Add the rest.** Copy the tensors that are not routed experts from the MXFP8 release, unchanged.
+5. **Check a layer against the source.** The converter prints the SNR of what it wrote. On a trial layer we also decoded two experts with a program of our own, written from TFQ's description of the format, and compared each matrix with the BF16 one. The two SNRs agreed to 0.01 dB. A matrix written under the wrong name would show here, not in the checksums.
+6. **Add the rest.** `python quantize/split.py rest GLM-5.4 glm54-rest` copies every tensor that is not a routed expert from the MXFP8 release, byte for byte.
 
 ### `turbo` or `exact`
 
@@ -67,9 +67,10 @@ Measured on two experts of layer 30; the hours are worked out from them. What `t
 
 ### The attention output projection
 
-`o_proj` is the largest attention matrix, and TFQ v6 at 6.0 bits saves 0.7 GiB on each machine. Over 48,000 rows of code, English and Japanese, the answers with it are as close to those with the BF16 `o_proj` (KL 0.0091) as the answers with the MXFP8 one (0.0096). Each layer's matrix goes into a safetensors file of its own, and then:
+`o_proj` is the largest attention matrix, and TFQ v6 at 6.0 bits saves 0.7 GiB on each machine. Over 48,000 rows of code, English and Japanese, the answers with it are as close to those with the BF16 `o_proj` (KL 0.0091) as the answers with the MXFP8 one (0.0096). Each layer's matrix goes into a safetensors file of its own, and then into TFQ v6:
 
 ```bash
+python quantize/split.py oproj glm54-bf16 30 L30
 TFQ/build/tfq6-convert-cuda --input L30/model.safetensors --output L30/out --bits 6.0 --quality turbo --eq sinkhorn --a8
 ```
 

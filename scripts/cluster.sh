@@ -13,7 +13,7 @@ set -euo pipefail
 read -r -a H <<< "$HOSTS"
 [ ${#H[@]} = 3 ] || { echo "cluster.sh: HOSTS names ${#H[@]} machines, not 3" >&2; exit 2; }
 SSH=${SSH:-ssh -o BatchMode=yes -o ConnectTimeout=20}
-NEED_GIB=${NEED_GIB:-115}   # available before a start: the weights, a million tokens of cache and the reserve
+NEED_GIB=${NEED_GIB:-$((115 - (1048576 - ${CONTEXT:-1048576}) / 104410))}   # available before a start: 115 with a million tokens of cache, 1 less for each 104,410 tokens (10,284 bytes each)
 on() { $SSH "${H[$1]}" "cd $CHECKOUT && $2" < /dev/null; }
 ranks() { on "$1" "pgrep -cf '[s]cripts/serve.sh $1 state/site.env' || true"; }   # this recipe's own, no other engine
 url="http://127.0.0.1:${PORT:-8080}/v1/models"

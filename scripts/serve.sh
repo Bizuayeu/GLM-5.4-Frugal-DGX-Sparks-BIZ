@@ -17,7 +17,7 @@ set -a
 . "$site"
 set +a
 
-for v in TF_GLM_KV_RANKS TF_GLM_EMBED_FILE TF_GLM_DSA_COLUMNS TF_ROCE TF_GLM_COPIES TF_GLM_PRICED_WINDOWS TF_GLM_DRAFT_NOISE; do
+for v in DRAFTS TF_GLM_KV_RANKS TF_GLM_EMBED_FILE TF_GLM_DSA_COLUMNS TF_ROCE TF_GLM_COPIES TF_GLM_PRICED_WINDOWS TF_GLM_DRAFT_NOISE; do
   case ${!v-unset} in 0 | 1 | unset) ;; *) refuse "$v is 1 or 0, not '${!v}'" ;; esac
 done
 for v in MASTER CHECKPOINT CONTEXT PARALLEL PROMPT_CACHE_GIB FLOOR_GIB NCCL_SOCKET_IFNAME NCCL_IB_HCA; do
@@ -45,14 +45,14 @@ export NCCL_DEBUG=${NCCL_DEBUG:-INFO} NCCL_DEBUG_SUBSYS=${NCCL_DEBUG_SUBSYS:-INI
 
 args=(serve "$CHECKPOINT" --tp 3 --rank "$rank" --master "$MASTER" --master-port "${MASTER_PORT:-29583}" --rank-secret "$key")
 args+=(--host "${HOST:-127.0.0.1}" --port "${PORT:-8080}" --context "$CONTEXT" --parallel "$PARALLEL" --prompt-cache-gib "$PROMPT_CACHE_GIB")
-[ -z "${DRAFTER-}" ] || args+=(--drafter "$DRAFTER" --drafter-bits "${DRAFTER_BITS:?}")
+if [ "${DRAFTS-1}" = 0 ]; then args+=(--no-drafts); elif [ -n "${DRAFTER-}" ]; then args+=(--drafter "$DRAFTER" --drafter-bits "${DRAFTER_BITS:?}"); fi
 [ -z "${API_KEY_FILE-}" ] || args+=(--api-key-file "$API_KEY_FILE")
 
 # The load reads 100 GiB through the page cache. In a scope of its own, those pages are given back early.
 scope=()
 [ -n "${NO_SCOPE-}" ] || scope=(systemd-run --user --scope --quiet --collect --unit="glm54-frugal-r$rank" -p MemoryHigh=16G -p MemoryMax=24G -p MemorySwapMax=0)
 available() { awk '/^MemAvailable/ { print int($2 / 1048576) }' "${MEMINFO:-/proc/meminfo}"; }
-echo "serve.sh: rank $rank of 3, master $MASTER, context $CONTEXT, drafter ${DRAFTER:-MTP}, $(available) GiB available, floor $FLOOR_GIB"
+echo "serve.sh: rank $rank of 3, master $MASTER, context $CONTEXT, drafts $([ "${DRAFTS-1}" = 0 ] && echo off || echo "${DRAFTER:-MTP}"), $(available) GiB available, floor $FLOOR_GIB"
 "${scope[@]}" "$engine" "${args[@]}" "$@" &
 pid=$!
 trap 'kill -TERM "$pid" 2>/dev/null || true' TERM INT

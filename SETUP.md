@@ -2,20 +2,26 @@
 
 [日本語](SETUP.ja.md) · [Overview](README.md)
 
-From three bare GB10s to a first answer. Plan half a day, most of it the download. Commands run on every machine unless a step says otherwise, from this repository's folder.
+From three bare GB10s to a first answer. Most of the time is the download: 330 GB take about 45 minutes at 1 Gbit/s and seven hours at 100 Mbit/s. Commands run on every machine unless a step says otherwise, from this repository's folder.
 
 ## 1. Machines and cables
 
 - Three GB10 systems (DGX Spark or compatible), 128 GB each, with CUDA 13.0's toolkit. Our kernel is NVIDIA's own from DGX OS.
 - Their QSFP ports joined in a ring, one cable for each pair. Give each cable a small subnet of its own and each machine one address the other two can reach over the cables; that address of rank 0 is `MASTER`. [Direct links](https://github.com/Bizuayeu/GLM-5.3-Flash-DGX-Sparks-BIZ/blob/main/docs/qsfp-network.md) shows this step by step, and [preparing the hosts](https://github.com/Bizuayeu/GLM-5.3-Flash-DGX-Sparks-BIZ/blob/main/docs/hosts.md) covers the rest, both for the same machines.
-- About 320 GB of free disk on each.
+- 340 GB of free disk on each: the weights are 326 GB, the drafter 4.
 - Before long prompts, [cap the GPU clock](docs/speed.md#heat).
 
 Nothing else should run on the machines while the model does. It needs 115 of the 119 GiB.
 
 ## 2. Download
 
-303 GiB of weights on **every** machine, and the drafter. Download once and copy over the cables if your line is slow. The revisions are in [`config/lock.json`](config/lock.json).
+This repository, at the same place on every machine, and on the one you will start them from if that is another:
+
+```bash
+git clone https://github.com/Bizuayeu/GLM-5.4-Frugal-DGX-Sparks-BIZ && cd GLM-5.4-Frugal-DGX-Sparks-BIZ && mkdir -p state
+```
+
+303 GiB (326 GB) of weights on **every** machine, and the drafter. Download once and copy over the cables if your line is slow. The revisions are in [`config/lock.json`](config/lock.json).
 
 ```bash
 hf download Bizuayeu/GLM-5.4-TFQ6-3.2bpw-A8 --revision e1d77afe1b705a39e39b08a84484bdf5224ac1eb --local-dir ~/models/GLM-5.4-TFQ6-3.2bpw-A8
@@ -31,7 +37,7 @@ On one machine:
 bash scripts/build.sh
 ```
 
-It fetches Zig, NCCL 2.30.7 and the engine at the commit [`config/lock.json`](config/lock.json) names, checks the first two against their checksums, and leaves `state/engine/`. The kernels take most of its twelve to sixteen minutes. Copy that folder to the other two, so that all three run the same bytes:
+It fetches Zig, NCCL 2.30.7 and the engine at the commit [`config/lock.json`](config/lock.json) names, checks the first two against their checksums, and leaves `state/engine/`. Most of the time, about a quarter of an hour for us, goes into the GPU kernels. Copy that folder to the other two, so that all three run the same bytes:
 
 ```bash
 rsync -a state/engine/ spark-1:GLM-5.4-Frugal-DGX-Sparks-BIZ/state/engine/     # and spark-2
@@ -49,7 +55,7 @@ scp -p state/rank.key spark-1:GLM-5.4-Frugal-DGX-Sparks-BIZ/state/             #
 ## 5. Your site file
 
 ```bash
-mkdir -p state && cp examples/site.env state/site.env
+cp examples/site.env state/site.env
 ```
 
 Fill in the SSH names, the folders, `MASTER`, and the network names of your machines. The same file goes to all three GB10s and to the machine you start them from. What you leave out keeps the value of [`config/tp3.env`](config/tp3.env).
@@ -63,7 +69,7 @@ bash scripts/cluster.sh state/site.env check
 bash scripts/cluster.sh state/site.env start
 ```
 
-`check` compares the engine, the settings, the key and the weights on the three machines and looks for free memory. `start` checks the same, starts the three ranks and waits. The first start reads every weight for its checksum and took us about 13 minutes; later ones take 6.
+`check` compares the engine, the settings, the key and the weights on the three machines and looks for free memory. `start` checks the same, starts the three ranks and waits. The first start reads every weight for its checksum and took us about 13 minutes. Later ones take six to eight; one took 14, and we do not know why.
 
 On rank 0:
 
@@ -76,7 +82,7 @@ curl http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/jso
 
 ## 7. See that it is right
 
-- **The network.** `grep 'via NET' state/logs/rank-0.log` should say `NET/IB` on every line. `NET/Socket` means that the RDMA names in the site file are wrong, and the model will be many times slower.
+- **The network.** `grep 'via NET' state/logs/rank-0.log` should say `NET/IB` on every line. `NET/Socket` means that the RDMA names in the site file are wrong and the traffic goes over plain sockets, which is slower.
 - **The memory.** `bash scripts/cluster.sh state/site.env status` shows what is left. Four GiB or more after a start is what we see.
 - **A long prompt.** Try 30,000 tokens before a million. It should take about two and a half minutes.
 
@@ -93,7 +99,7 @@ It ends this recipe's three ranks and leaves other programs alone.
 | You see | It means |
 |---|---|
 | `check`: `differs from rank 0` | the lines below it name the file. Copy it from rank 0 |
-| `a start needs 115 GiB available` | another program holds memory. A desktop session alone can take several GiB |
+| `a start needs 115 GiB available` (less with a shorter `CONTEXT`) | another program holds memory. A desktop session alone can take several GiB |
 | `other users can read …rank.key` | `chmod 600 state/rank.key` |
 | `serve.sh: … GiB available, below 3: stopping the engine` | the memory guard. Nothing is broken; [make room](docs/memory.md#if-you-need-room) |
 | `rank R is gone` during a start | the log's last lines follow. The first machine to stop names the cause; the others only report that a rank left |
