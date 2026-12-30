@@ -1,0 +1,25 @@
+{
+  "engine": {
+    "repo": "https://github.com/Bizuayeu/TensorFold.git",
+    "branch": "glm54-tfq6-cache",
+    "ref": "03642a3595fe93e0574413c952e1324a5b48da80"
+  },
+  "zig": {
+    "version": "0.17.0",
+    "url": "https://ziglang.org/download/0.17.0/zig-aarch64-linux-0.17.0.tar.xz",
+    "sha256": "9e8d11661d4ae3bd57702a3832781e23ad151dde5798e16a5ccd503f65234ff8"
+  },
+  "nccl": {
+    "version": "2.30.7",
+    "url": "https://files.pythonhosted.org/packages/d1/21/a73174c6157101bdf1ffc22b517f76ff0082613989dd9bc8f43e8034caac/nvidia_nccl_cu13-2.30.7-py3-none-manylinux_2_18_aarch64.whl",
+    "sha256": "ca786ffa5a647c75d4d1f5cc72a6c4f537947e2ba8823d7c8aaf768e7a7b9f77"
+  },
+  "checkpoint": {
+    "repo": "Bizuayeu/GLM-5.4-TFQ6-3.2bpw-A8",
+    "revision": "TODO"
+  },
+  "drafter": {
+    "repo": "Inferact/GLM-5.4-DFlash2",
+    "revision": "395bae955efe3bb37d8ad810dc7c2faf61abc1bb"
+  }
+}
