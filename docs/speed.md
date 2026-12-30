@@ -8,12 +8,12 @@ All figures are from three GB10s joined in a ring, one conversation at a time, g
 
 | | Prompt | Decode, no drafts | Decode with DFlash 2 |
 |---|---|---|---|
-| Short prompts | | 10.2 tok/s | about 16 to 18 tok/s in chat¹ |
+| Short prompts | | 10.2 tok/s | about 17 to 19 tok/s in chat¹ |
 | After 32,000 tokens | 207 tok/s | 9.0 | depends on the text |
 | After 128,000 tokens² | 192 | 8.7 | depends on the text |
 | After 1,000,000 tokens | 116 to 119 | 8.0 | 20.8 on an answer in list form |
 
-¹ Eight chats of up to 384 tokens, measured with an undivided BF16 cache (17.7) and with divided FP4 rows (16.3 to 16.7), not yet with this recipe's own cache.
+¹ Eight chats of up to 384 tokens, measured with an undivided BF16 cache (20.3) and with divided FP4 rows (18.8), not yet with this recipe's own cache. With the BF16 cache, one machine ran part of every launch at 2,000 instead of 2,200 MHz.
 
 ² One machine lowered its clock during this run. The rows for 32,000 and 128,000 tokens were measured with room for 135,168 tokens and E4M3 keys; with room for a million, 32,000 tokens gave 204 and 8.85 tok/s.
 
@@ -34,7 +34,7 @@ One pass for one token, short context, no drafts. These parts were timed with an
 | Sums between the machines | 7.3 |
 | Routers, head, index, dense layers and the rest | about 10 |
 
-The time is spent reading weights, about 9 GB a token on each machine, so whatever makes the weights smaller or the reading steadier helps. With the same BF16 cache, a pass that checks several drafted tokens costs 131 ms for two, 155 for three, 179 for four, 197 for five and 252 for eight.
+The time is spent reading weights, about 9 GB a token on each machine, so whatever makes the weights smaller or the reading steadier helps. With the same BF16 cache, a pass that checks several drafted tokens costs 110 ms for two, 128 for three, 145 for four, 180 for five and 232 for eight.
 
 ## What helped
 
@@ -43,9 +43,10 @@ Each row is that one change, in and out, on this model. The RDMA row is the exce
 | Change | Effect | Launches each way | Where it is |
 |---|---|---|---|
 | Quantize an expert's input once a prompt chunk, not once a launch | prompts +14 to 16% | 2 | TensorFold `main` ([#12232](https://github.com/ashhart/TensorFold/pull/12232)) |
-| Check 2 to 8 drafted tokens with the kernels for one | chats with drafts +14% | 2 | `main` ([#12230](https://github.com/ashhart/TensorFold/pull/12230)), not yet in this recipe's engine |
+| Check 2 to 8 drafted tokens with the kernels for one | chats with drafts +14% | 2 | `main` ([#12230](https://github.com/ashhart/TensorFold/pull/12230)) |
 | Run an expert's gate and up matrices side by side | decode without drafts +10% | 2 | `main` ([#12229](https://github.com/ashhart/TensorFold/pull/12229)) |
 | DFlash 2 at 4 bits instead of the model's MTP layer | chats +19% (17.1 against 14.4 tok/s) | 2 and 1 | this recipe's engine |
+| At a temperature, draw the drafts at the same one | chats at temperature 1 +3%, the same text | 2 and 1 | `TF_GLM_DRAFT_NOISE=1` |
 | Two attention matrices divided over the machines | 4 ms a token less | 1 | `main` ([#11809](https://github.com/ashhart/TensorFold/pull/11809)), `TF_GLM_DSA_COLUMNS=1` |
 | Small sums over RDMA | the divided cache adds 18 ms a token, not 34 | 1 | `TF_ROCE=1` |
 | `o_proj` in TFQ v6 at 6.0 bits | decode without drafts +3%, none with | 2 | [#12376](https://github.com/ashhart/TensorFold/pull/12376) |
@@ -53,7 +54,8 @@ Each row is that one change, in and out, on this model. The RDMA row is the exce
 ## What did not
 
 - **Gathering four layers' cache rows in one exchange.** Exchanges a token fell from 106 to about 20, and the speed stayed where it was. The time went into the exchanges themselves, not their number; `TF_ROCE=1` was the answer.
-- **Several people at once on three machines.** Four chats at the same time gave 17.6 tok/s in all, what one gives alone: the engine takes a looped model's streams in turn. Three machines are for one person. For more, use four.
+- **Several people at once on three machines.** Four chats at the same time gave 20.0 to 20.1 tok/s in all, what one gives alone: the engine takes a looped model's streams in turn. Computing them together (`TF_GLM_SHARED=1`) gave 28.6 to 28.9, but it needs an undivided cache, which leaves no room for a long context. Three machines are for one person. For more, use four.
+- **Draft lengths by times measured at the start** (`TF_GLM_PRICED_WINDOWS=1`). Chats ran 2% slower: it drafts further, and 68% of the drafts landed instead of 80%.
 - **Finer cache rows.** 6.0 bits a value instead of 4.5 answered no better at a million tokens ([validation](validation.md#a-million-tokens)).
 
 ## Heat

@@ -10,7 +10,7 @@ GLM-5.4 の重みは 7,540 億個あります。このレシピは、それを G
 | 重み | [GLM-5.4-TFQ6-3.2bpw-A8](https://huggingface.co/Bizuayeu/GLM-5.4-TFQ6-3.2bpw-A8)、303 GiB |
 | 文脈 | 1,048,576 トークン、会話は 1 本ずつ |
 | 読み込み | 32,000 トークンを 2 分半、1,000,000 トークンを 2 時間 20 分 |
-| 生成 | 投機なしで 10 tok/s、投機ありの会話で約 16〜18 tok/s |
+| 生成 | 投機なしで 10 tok/s、投機ありの会話で約 17〜19 tok/s |
 | 損 | BF16 版に対する KL が、4 本の文で 0.046 |
 
 ## 向いている使い方
@@ -55,8 +55,7 @@ BF16 版をそのまま通すプログラムを作り、答えを 1 行ずつ比
 
 | 部品 | 状態 |
 |---|---|
-| TFQ v6 の expert、MXFP8 の重み、expert の高速化 | `main` に入った |
-| 下書きの検証の高速化 | `main` に入った（[#12230](https://github.com/ashhart/TensorFold/pull/12230)）。このレシピのエンジンにはまだ無い |
+| TFQ v6 の expert、MXFP8 の重み、expert と投機の高速化 | `main` に入った |
 | TFQ v6 の `o_proj` | [#12376](https://github.com/ashhart/TensorFold/pull/12376) |
 | GLM-5.4 のループ | [#12422](https://github.com/ashhart/TensorFold/pull/12422)（@ajensenwaud） |
 | 3 台で分ける KV | [#12434](https://github.com/ashhart/TensorFold/pull/12434) |

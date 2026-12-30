@@ -10,7 +10,7 @@ GLM-5.4 has 754 billion weights. This recipe runs it on three GB10 systems (DGX 
 | Weights | [GLM-5.4-TFQ6-3.2bpw-A8](https://huggingface.co/Bizuayeu/GLM-5.4-TFQ6-3.2bpw-A8), 303 GiB |
 | Context | 1,048,576 tokens, one conversation at a time |
 | Reading | 32,000 tokens in two and a half minutes, 1,000,000 in 2 h 20 min |
-| Decode | 10 tok/s without drafts, about 16 to 18 in chat with them |
+| Decode | 10 tok/s without drafts, about 17 to 19 in chat with them |
 | Loss | KL 0.046 against the BF16 release over four texts |
 
 ## Who it is for
@@ -55,8 +55,7 @@ The engine is a [development branch](https://github.com/Bizuayeu/TensorFold/tree
 
 | Part | State |
 |---|---|
-| Experts in TFQ v6, MXFP8 weights, faster experts | in `main` |
-| Faster checking of drafts | in `main` ([#12230](https://github.com/ashhart/TensorFold/pull/12230)), not yet in this recipe's engine |
+| Experts in TFQ v6, MXFP8 weights, faster experts and drafts | in `main` |
 | `o_proj` in TFQ v6 | [#12376](https://github.com/ashhart/TensorFold/pull/12376) |
 | GLM-5.4's loop | [#12422](https://github.com/ashhart/TensorFold/pull/12422), by @ajensenwaud |
 | The cache divided over three machines | [#12434](https://github.com/ashhart/TensorFold/pull/12434) |
