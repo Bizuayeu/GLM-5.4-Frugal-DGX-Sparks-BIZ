@@ -1,0 +1,85 @@
+# Validation: how the answers were checked, and what they were
+
+[日本語](validation.ja.md)
+
+Every number here comes from one set of three GB10s, between 26 and 28 December 2026, on the development branches of that week. The answers are greedy and one conversation at a time unless a line says otherwise.
+
+## The yardstick
+
+The published MXFP8 release does not fit three GB10s, so there is no "original" to run beside this one. Instead, a [numpy program](https://github.com/Bizuayeu/TensorFold/tree/glm54-reference) runs the BF16 release layer by layer, straight from the model's definition, and keeps its 20 best tokens for every row. The engine is then asked for its probabilities on the same text.
+
+- **KL** compares the two, row by row, over those 20 tokens and one bucket for all the rest. The true KL is a little higher.
+- **Zero is not the target.** This model amplifies rounding. The same program in float64 and in float32 already differs from itself by a KL of 0.0097 on the Japanese text, with the same best token on 96% of the rows.
+- **±** is a standard error over blocks of 64 rows, since neighbouring rows are not independent.
+- Where a comparison has a pass line, the line was written down before the run.
+
+## The weights
+
+TFQ v6 experts at 3.2 bits a weight, everything else MXFP8, a BF16 cache:
+
+| Text | Rows | KL | Same best token | NLL here | NLL of the reference |
+|---|---|---|---|---|---|
+| Zig code | 4,095 | 0.0193 | 96.4% | 0.6315 | 0.6283 |
+| English, WikiText-2 | 4,095 | 0.1147 | 93.3% | 0.3364 | 0.2475 |
+| Japanese prose | 4,095 | 0.0406 | 91.2% | 1.4323 | 1.4357 |
+| A made-up table, then questions about it | 3,873 | 0.0092 | 78.0% | 1.3566 | 1.3463 |
+| **All** | 16,158 | **0.0464** | | | |
+
+The English text is the weak spot. The model seems to know it by heart (NLL 0.25), and part of that is lost. The expert allocation was chosen on these same four texts, so other texts may lose a little more.
+
+**`o_proj` at 6.0 bits** changes nothing we can see. Against the answers with a BF16 `o_proj`, over 48,000 rows, it gives a KL of 0.0091, and the MXFP8 one 0.0096. With the 4.5-bit cache on top, the two give 0.0099 and 0.0101.
+
+## The cache
+
+The cache stores 360 bytes a row instead of 1,152. Three long texts (code, English, Japanese; 16,000 rows each) were compared with the same weights on a BF16 cache:
+
+| Added, one at a time | KL | Change |
+|---|---|---|
+| Latents in FP4, keys in E4M3 | 0.0166 | |
+| Latents in TFQ v6 at 4.5 bits | 0.0144 | −0.0022 ± 0.0003 |
+| The newest 64 rows read in BF16 | 0.0109 | −0.0035 ± 0.0002 |
+| **RoPE and index keys in int8 (used)** | **0.0097** | −0.0012 ± 0.0002 |
+
+- The loss does not grow with the position inside those 16,000 rows. Longer texts were not measured this way.
+- On the four short texts, against the reference, the 4.5-bit cache is as close as the BF16 one (0.0437 against 0.0464, with the keys still in E4M3). Read that as "no loss visible", not as "better".
+- **Dividing the cache over the three machines changes no answer.** Every row of a 14,000-token text has the same probabilities, bit for bit, divided or not. That was measured with BF16 rows and with FP4 rows; the 4.5-bit form exists only divided.
+
+## Speculation
+
+Drafting may only change the speed. With DFlash2 at 4 bits, eight short chats of up to 384 tokens, and the replies after 32,000 and 128,000 tokens, are the same text as without drafts. So are both replies of the million-token run below.
+
+## A million tokens
+
+**Finding facts.** Twelve notes of the kind "object X is in room N" are hidden at even distances in source code and documentation. The question asks for 14 objects, two of which are nowhere in the text; the right answer for those is "none".
+
+| Prompt | Right | First token after | Prompt speed | Decode |
+|---|---|---|---|---|
+| 30,000 | 14 of 14 | 2 min 28 s | 203 tok/s | 9.0 tok/s |
+| 250,000 | 14 of 14 | 24 min | 174 | 8.7 |
+| 500,000 | 14 of 14 | 55 min | 151 | 8.6 |
+| **1,000,000** | **14 of 14** | 2 h 23 min | 116 | 8.0 |
+
+The notes stand out from the text around them, so this is an easy test. The keys were still in E4M3 for it.
+
+**Combining facts.** Each question needs three notes from different thirds of the text: who took the object, where that person works, and the number on that building's door. A prompt holds 16 questions. In three of them one note is missing, and "none" is right.
+
+| Prompt | BF16 cache | 4.5-bit cache | 6.0-bit cache |
+|---|---|---|---|
+| About 1,000 (two prompts) | 16, 16 | 16, 16 | 16, 16 |
+| 100,000 (two) | 15, 15 | 16, 15 | 16, 15 |
+| 300,000 (two) | 4, 13 | 11, 14 | 2, not run |
+| 1,000,000 (one) | does not fit | 12 | 10 |
+
+- **Answers get worse between 100,000 and 300,000 tokens**, with a BF16 cache too. Finer rows do not bring them back. Nothing here says that the 4.5-bit cache is the cause.
+- **The score mostly shows whether the model gives up.** On the first 300,000-token prompt, the BF16 run answered "none" to nine questions and the 6.0-bit run to fifteen, without looking further.
+- **Three of the four misses at a million tokens** are questions with a missing note, answered from another note with a similar name.
+- One greedy run each. Do not rank the caches by this table.
+
+**With drafts.** The same million-token prompt gave the same text, letter for letter, at 20.8 tok/s instead of 8.0. The answer is a list in a fixed form, and 91% of the drafts landed. Ordinary chat lands about 80%, so expect less.
+
+## What was not checked
+
+- Coding and reasoning benchmarks, and the quality of long summaries.
+- The loss of zai-org's MXFP8 release on the same texts.
+- Images and video.
+- Speculation in ordinary conversation at the far end of a long context.
