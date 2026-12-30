@@ -17,7 +17,7 @@ GLM-5.4 has 754 billion weights. This recipe runs it on three GB10 systems (DGX 
 
 **One person with long material:** a code base, a set of contracts, a year of minutes, asked about in one long conversation. That is what the three machines are set up for.
 
-**Not for several people, and not for going back and forth between conversations.** The cache is divided over the machines and holds one conversation. Every new message is read from its beginning, about eight and a half minutes at 100,000 tokens. Four machines are the way to serve more people; that recipe does not exist yet.
+**Not for several people, and not for going back and forth between conversations.** The cache is divided over the machines and holds one conversation. The next message in it reads only what is new: at 85,000 tokens the reply was there in 18 seconds, not eight minutes. A long conversation you come back to after another one is read from its beginning again. Four machines are the way to serve more people; that recipe does not exist yet.
 
 **Text only.** Images and video are not served.
 

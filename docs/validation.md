@@ -59,6 +59,10 @@ The two caches can also be compared with each other. The 4.5-bit one stores 360 
 
 Drafting may only change the speed. With DFlash2 at 4 bits, eight short chats of up to 384 tokens are the same text as without drafts. So are the 96 tokens after prompts of 32,000 and 128,000, and two whole answers to the combining questions below, one after 957 tokens and one after a million.
 
+## Going on with a conversation
+
+Keeping a conversation may only change the wait. Ten messages that went on from the kept cache gave the same text as the same request read from the start: eight on a test build with the same change, two on the engine this recipe locks. The longest had 85,333 tokens, and three of the ten used drafts. None was near a million tokens.
+
 ## A million tokens
 
 **Finding facts.** Twelve notes of the kind "object X is in room N" are hidden at even distances in source code and documentation. The question asks for 14 objects, two of which are nowhere in the text; the right answer for those is "none".

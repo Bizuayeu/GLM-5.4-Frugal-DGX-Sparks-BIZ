@@ -138,7 +138,7 @@ class Scripts(unittest.TestCase):
         p.send_signal(signal.SIGTERM)
         rest, _ = p.communicate(timeout=20)
         self.assertIn("rank 1 of 3, master 192.0.2.10, context 1048576", lines[0])
-        for part in ("--tp 3 --rank 1 --master 192.0.2.10 --master-port 29583", "--context 1048576 --parallel 1 --prompt-cache-gib 0", "--drafter-bits 4", "--max-tokens 99"):
+        for part in ("--tp 3 --rank 1 --master 192.0.2.10 --master-port 29583", "--context 1048576 --parallel 1 --prompt-cache-gib 0.5", "--drafter-bits 4", "--max-tokens 99"):
             self.assertIn(part, lines[1])
         self.assertNotIn("--no-drafts", lines[1])
         self.assertEqual(lines[2].split(), ["env", "tfq4.5", "=fabric0", "1"])

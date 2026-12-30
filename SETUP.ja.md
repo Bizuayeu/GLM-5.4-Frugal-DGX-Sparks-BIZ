@@ -83,7 +83,7 @@ curl http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/jso
 ## 7. 正しく動いているかを見る
 
 - **網**：`grep 'via NET' state/logs/rank-0.log` の行が、全部 `NET/IB` になっていること。`NET/Socket` が出たら、設定ファイルの RDMA の名前が違います。普通のソケットで通信していて、その分遅くなります。
-- **メモリ**：`bash scripts/cluster.sh state/site.env status` で空きが出ます。手元では、起動の後に 4 GiB 以上残ります。
+- **メモリ**：`bash scripts/cluster.sh state/site.env status` で空きが出ます。手元では、起動の後に 4 GiB 前後残ります。
 - **長い prompt**：100 万の前に、3 万トークンで試してください。約 2 分半で読み終わるはずです。
 
 ## 8. 止める
@@ -103,4 +103,4 @@ bash scripts/cluster.sh state/site.env stop
 | `other users can read …rank.key` | `chmod 600 state/rank.key` |
 | `serve.sh: … GiB available, below 3: stopping the engine` | メモリの見張りが止めた。壊れてはいない。[場所を空ける](docs/memory.ja.md#場所が足りない時) |
 | 起動の途中の `rank R is gone` | 続けて log の終わりが出る。原因は、最初に止まった台の log にある。ほかの台には「相手がいなくなった」としか出ない |
-| 返事が始まるまで、毎回何分もかかる | 次の発言のたびに、会話を頭から読み直すため（[速さ](docs/speed.ja.md#どのくらい出るか)） |
+| 返事が始まるまで、何分もかかる | 会話を頭から読んでいる。新しい会話か、別の会話を挟んだか、前の発言が変わった時（[速さ](docs/speed.ja.md#次の発言)） |

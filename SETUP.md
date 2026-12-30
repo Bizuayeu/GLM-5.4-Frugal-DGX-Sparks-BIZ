@@ -83,7 +83,7 @@ curl http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/jso
 ## 7. See that it is right
 
 - **The network.** `grep 'via NET' state/logs/rank-0.log` should say `NET/IB` on every line. `NET/Socket` means that the RDMA names in the site file are wrong and the traffic goes over plain sockets, which is slower.
-- **The memory.** `bash scripts/cluster.sh state/site.env status` shows what is left. Four GiB or more after a start is what we see.
+- **The memory.** `bash scripts/cluster.sh state/site.env status` shows what is left. About four GiB after a start is what we see.
 - **A long prompt.** Try 30,000 tokens before a million. It should take about two and a half minutes.
 
 ## 8. Stop
@@ -103,4 +103,4 @@ It ends this recipe's three ranks and leaves other programs alone.
 | `other users can read …rank.key` | `chmod 600 state/rank.key` |
 | `serve.sh: … GiB available, below 3: stopping the engine` | the memory guard. Nothing is broken; [make room](docs/memory.md#if-you-need-room) |
 | `rank R is gone` during a start | the log's last lines follow. The first machine to stop names the cause; the others only report that a rank left |
-| Every reply takes minutes to begin | the whole conversation is read again each time ([speed](docs/speed.md#what-to-expect)) |
+| A reply takes minutes to begin | the conversation is read from its start: it is new, another one came in between, or an earlier message changed ([speed](docs/speed.md#the-next-message)) |

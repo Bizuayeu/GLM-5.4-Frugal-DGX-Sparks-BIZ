@@ -13,9 +13,11 @@ One machine of three, the settings of [`config/tp3.env`](../config/tp3.env), a m
 | Routed experts, a third of 276.5 GiB | about 91 |
 | The cache | 10.2 |
 | Everything else: the other weights, DFlash 2 at 4 bits, work buffers | about 10 |
-| **The server's own figure** | **111.8** |
+| **The server's own figure** | **111.9** |
 
-From the start until 100,000 tokens were read, the least `MemAvailable` was 4.5, 5.0 and 5.0 GiB on ranks 0, 1 and 2, with no other program running. No prompt of a million tokens has been read with exactly these settings yet. One was read with the MXFP8 `o_proj`, which takes 0.7 GiB more, and the lowest while it was read was 4.05 GiB.
+On the engine this recipe locks, the least `MemAvailable` in one launch was 4.29, 4.21 and 4.58 GiB on ranks 0, 1 and 2, read every two seconds, with no other program running. In twelve more launches that morning, each at most a switch or a build away, the least was 3.74 to 4.7. The low points came right after a start, not while a long text was read: the cache for a million tokens is taken at the start, and the kept conversation, at most 0.5 GiB, is in these figures.
+
+**No prompt of a million tokens has been read on this engine yet;** the longest had 85,333. An earlier build read one, with 4.05 GiB at the lowest. We expect about 3.7 GiB here, which is 0.7 above the line where `serve.sh` stops the engine. If it does stop, set `DRAFTS=0` first ([below](#if-you-need-room)).
 
 **Keep 3 GiB free, always.** A GB10 that runs out of memory does not raise an error; [the whole machine hangs](https://github.com/MiaAI-Lab/GLM-5.3-EXL3-3x-DGX-Sparks-TensorFold/blob/eb6414b488c3bc58605cad3dc96391c7584d6bec/README.md?plain=1#L362). The engine keeps that reserve when it plans (`TENSORFOLD_MEMORY_RESERVE_GIB=3`), and [`serve.sh`](../scripts/serve.sh) stops its engine if less is available while it runs (`FLOOR_GIB=3`).
 
@@ -36,6 +38,7 @@ In this order.
 
 1. **A shorter context.** The cache takes 30,852 bytes a token over the three machines, so 100,000 tokens less give back about 1 GiB on each (worked out). Set `CONTEXT`; `cluster.sh check` then asks for less free memory by itself.
 2. **No drafts.** `DRAFTS=0` in your site file gives back about 1.5 GiB (measured at a million tokens), and chats run at about 10 tok/s. Set `NEED_GIB` lower too, by 1. An empty `DRAFTER=` does not help: the model's own MTP layer drafts instead, and at a million tokens its cache takes what the drafter's weights gave back.
-3. **Fewer bits outside the loop.** An average of 2.55 instead of 2.75 gives back about 3.5 GiB (worked out), at a loss you would have to measure.
+3. **No kept conversation.** `PROMPT_CACHE_GIB=0` gives back at most 0.5 GiB, and every message is read from the start again. With a long conversation, try the two above first.
+4. **Fewer bits outside the loop.** An average of 2.55 instead of 2.75 gives back about 3.5 GiB (worked out), at a loss you would have to measure.
 
 The other way round: an average of 3.08 bits outside the loop would make the experts bigger, and about 580,000 tokens would still fit.
