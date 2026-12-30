@@ -84,7 +84,7 @@ curl http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/jso
 
 - **The network.** `grep 'via NET' state/logs/rank-0.log` should say `NET/IB` on every line. `NET/Socket` means that the RDMA names in the site file are wrong and the traffic goes over plain sockets, which is slower.
 - **The memory.** `bash scripts/cluster.sh state/site.env status` shows what is left. About four GiB after a start is what we see.
-- **A long prompt.** Try 30,000 tokens before a million. It should take about two and a half minutes.
+- **A long prompt.** Try 30,000 tokens before a million. It should take two and a half minutes or less.
 
 ## 8. Stop
 

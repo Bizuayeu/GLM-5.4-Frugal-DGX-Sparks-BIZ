@@ -84,7 +84,7 @@ curl http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/jso
 
 - **網**：`grep 'via NET' state/logs/rank-0.log` の行が、全部 `NET/IB` になっていること。`NET/Socket` が出たら、設定ファイルの RDMA の名前が違います。普通のソケットで通信していて、その分遅くなります。
 - **メモリ**：`bash scripts/cluster.sh state/site.env status` で空きが出ます。手元では、起動の後に 4 GiB 前後残ります。
-- **長い prompt**：100 万の前に、3 万トークンで試してください。約 2 分半で読み終わるはずです。
+- **長い prompt**：100 万の前に、3 万トークンで試してください。2 分半か、それより早く読み終わるはずです。
 
 ## 8. 止める
 

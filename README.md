@@ -9,7 +9,7 @@ GLM-5.4 has 754 billion weights. This recipe runs it on three GB10 systems (DGX 
 | Machines | three GB10s, their QSFP ports joined in a ring |
 | Weights | [GLM-5.4-TFQ6-3.2bpw-A8](https://huggingface.co/Bizuayeu/GLM-5.4-TFQ6-3.2bpw-A8), 303 GiB |
 | Context | 1,048,576 tokens, one conversation at a time |
-| Reading | 32,000 tokens in two and a half minutes, 1,000,000 in 2 h 20 min |
+| Reading | 32,000 tokens in two and a half minutes, 1,000,000 in 2 h 20 min, both before the last speed-up (+26%) |
 | Decode | 10 tok/s without drafts, about 18 in chat with them |
 | Distance from the original model | KL 0.0447 over four short texts; 0.0477 with a BF16 cache |
 
@@ -17,7 +17,7 @@ GLM-5.4 has 754 billion weights. This recipe runs it on three GB10 systems (DGX 
 
 **One person with long material:** a code base, a set of contracts, a year of minutes, asked about in one long conversation. That is what the three machines are set up for.
 
-**Not for several people, and not for going back and forth between conversations.** The cache is divided over the machines and holds one conversation. The next message in it reads only what is new: at 85,000 tokens the reply was there in 18 seconds, not eight minutes. A long conversation you come back to after another one is read from its beginning again. Four machines are the way to serve more people; that recipe does not exist yet.
+**Not for several people, and not for going back and forth between conversations.** The cache is divided over the machines and holds one conversation. The next message in it reads only what is new: at 85,000 tokens the reply was there in 18 seconds, where reading from the start takes about six minutes. A long conversation you come back to after another one is read from its beginning again. Four machines are the way to serve more people; that recipe does not exist yet.
 
 **Text only.** Images and video are not served.
 
