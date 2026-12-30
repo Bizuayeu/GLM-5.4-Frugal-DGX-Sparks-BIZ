@@ -1,0 +1,85 @@
+# GLM-5.4-Frugal：DGX Spark 3 台で動かす
+
+[English](README.md)
+
+GLM-5.4 の重みは 7,540 億個あります。このレシピは、それを GB10 3 台（DGX Spark か互換機、1 台 128 GB）で動かします。1 人で使う形で、文脈は 100 万トークンまでです。エンジンは [TensorFold](https://github.com/ashhart/TensorFold)、重みは [TFQ](https://github.com/ashhart/TFQ) で量子化した物を使います。
+
+| | |
+|---|---|
+| 機械 | GB10 3 台。QSFP の口どうしを輪につなぐ |
+| 重み | [GLM-5.4-TFQ6-3.2bpw-A8](https://huggingface.co/Bizuayeu/GLM-5.4-TFQ6-3.2bpw-A8)、303 GiB |
+| 文脈 | 1,048,576 トークン、会話は 1 本ずつ |
+| 読み込み | 32,000 トークンを 2 分半、1,000,000 トークンを 2 時間 20 分 |
+| 生成 | 投機なしで 10 tok/s、投機ありの会話で約 17〜19 tok/s |
+| 損 | BF16 版に対する KL が、4 本の文で 0.046 |
+
+## 向いている使い方
+
+**1 人が、長い材料を扱う時です。** コードの一式、契約書の束、1 年分の議事録などを、1 本の長い会話で尋ねる使い方です。3 台の設定は、そのために決めています。
+
+**数人で使う時や、会話を行き来する時には向きません。** KV を 3 台で分けて、会話を 1 本だけ持つからです。次の発言のたびに、会話を頭から読み直します。10 万トークンの会話なら、約 8 分半待ちます。数人で使うなら 4 台ですが、そのレシピはまだありません。
+
+**文だけを受け付けます。** 画像と動画は扱えません。
+
+## 始め方
+
+[SETUP.ja.md](SETUP.ja.md) に、まっさらな機械から最初の答えまでの手順があります。短く書くと、こうです。
+
+```bash
+git clone https://github.com/Bizuayeu/GLM-5.4-Frugal-DGX-Sparks-BIZ && cd GLM-5.4-Frugal-DGX-Sparks-BIZ
+bash scripts/build.sh                                 # 1 台で。できた state/engine をほかの 2 台へ写す
+cp examples/site.env state/site.env                   # 自分の値にする
+bash scripts/cluster.sh state/site.env start
+```
+
+## 載せ方
+
+公式の MXFP8 版を BF16 の KV で動かすと、100 万トークンには 3 台のそれぞれで 338 GiB 要ります。このレシピでは 112 GiB です。
+
+- **expert を 2.5〜4 bit にする。** 1 トークンで 2 回通る層を厚く、あまり選ばれない expert を薄くします。[重みの作り方](docs/quantization.ja.md)
+- **KV を 1 値 4.5 bit にして、3 台で分ける。** 選ばれた行を集めてから使うので、分けても答えは変わりません。[KV](docs/kv-cache.ja.md)
+- **残りは、小さな工夫を重ねる。** どれにも代価を書きました。[メモリ](docs/memory.ja.md)
+
+## 答えの質
+
+BF16 版をそのまま通すプログラムを作り、答えを 1 行ずつ比べました。表と、そこから言えない事は[検証](docs/validation.ja.md)にあります。要点は次のとおりです。
+
+- 量子化した重みの損は、KL で 0.046 です。大半は、モデルが暗記していると見られる 1 本の文で出ました。長い文では、4.5 bit の KV の答えは、BF16 の KV の答えと KL で 0.0097 違います。
+- 100 万トークンに隠した事実を、14 個中 14 個見つけます。
+- 離れた 3 つの事実を組み合わせる問いは、100 万トークンで 16 問中 12 問、10 万トークンで 15〜16 問の正解です。BF16 の KV でも、載る長さまでは同じように落ちます。
+- コードや推論のベンチマークは、まだ回していません。
+
+## エンジンの今
+
+エンジンは、TensorFold の[開発版のブランチ](https://github.com/Bizuayeu/TensorFold/tree/glm54-tfq6-cache)です。部品の多くは、TensorFold の `main` に入ったか、審査を受けています。
+
+| 部品 | 状態 |
+|---|---|
+| TFQ v6 の expert、MXFP8 の重み、expert と投機の高速化 | `main` に入った |
+| TFQ v6 の `o_proj` | [#12376](https://github.com/ashhart/TensorFold/pull/12376) |
+| GLM-5.4 のループ | [#12422](https://github.com/ashhart/TensorFold/pull/12422)（@ajensenwaud） |
+| 3 台で分ける KV | [#12434](https://github.com/ashhart/TensorFold/pull/12434) |
+| 4.5 bit の KV | [#12453](https://github.com/ashhart/TensorFold/pull/12453)。TensorFold が受け入れるかは[まだ決まっていない](https://github.com/ashhart/TensorFold/issues/12334) |
+
+## 文書
+
+| | |
+|---|---|
+| [SETUP.ja.md](SETUP.ja.md) | まっさらな機械から最初の答えまで |
+| [docs/speed.ja.md](docs/speed.ja.md) | どのくらい出るか、時間の内訳、効いた物 |
+| [docs/memory.ja.md](docs/memory.ja.md) | 1 台 119 GiB の使いみちと、削る順 |
+| [docs/kv-cache.ja.md](docs/kv-cache.ja.md) | 100 万トークンの載せ方 |
+| [docs/quantization.ja.md](docs/quantization.ja.md) | 重みを作り直す、自分の配分で作る |
+| [docs/validation.ja.md](docs/validation.ja.md) | 答えの確かめ方 |
+| [config/tp3.env](config/tp3.env) | 設定と、その理由（英語） |
+
+## 謝辞
+
+- TensorFold と TFQ を作った [ashhart](https://github.com/ashhart)。
+- GLM-5.4 のループを CUDA で書いた [ajensenwaud](https://github.com/ajensenwaud)。[DGX Spark 3 台の別のレシピ](https://github.com/ajensenwaud/glmspark-5.4-3dgx)も公開しています。
+- GLM-5.3 を DGX Spark 3 台で動かし、できることを示した [MiaAI-Lab](https://github.com/MiaAI-Lab/GLM-5.3-EXL3-3x-DGX-Sparks-TensorFold)。KV の分け方は、そのパッチを手本にしました。
+- DFlash 2 の重みを公開した [Inferact](https://huggingface.co/Inferact/GLM-5.4-DFlash2) と、モデルを作った Z.AI。
+
+## ライセンス
+
+このリポジトリは [Apache-2.0](LICENSE) です。重みと投機用の重みは [GLM-5.4 License](https://huggingface.co/Bizuayeu/GLM-5.4-TFQ6-3.2bpw-A8/blob/main/LICENSE) で、商用に使えます。モデルを API などで提供する事業をしていて、年の売上が 10 億米ドルを超える会社は、先に Z.AI の審査が要ります。Z.AI・NVIDIA・TensorFold の公式の物ではありません。

@@ -1,0 +1,5 @@
+GLM-5.4-Frugal-DGX-Sparks-BIZ
+Copyright 2026 Bizuayeu
+
+Licensed under the Apache License, Version 2.0. This repository holds no weights and no engine code;
+scripts/build.sh fetches TensorFold (Apache-2.0), Zig (MIT) and NVIDIA NCCL (BSD 3-Clause) from their own sources.

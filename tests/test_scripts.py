@@ -1,13 +1,11 @@
 """serve.sh and cluster.sh with three folders for the machines and a small program for the engine. Needs Linux and bash; no GPU, no ssh."""
 
-import http.client
 import os
 import shutil
 import signal
 import socket
 import subprocess
 import tempfile
-import time
 import unittest
 from pathlib import Path
 

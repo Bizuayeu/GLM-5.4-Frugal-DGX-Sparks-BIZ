@@ -16,7 +16,7 @@
   },
   "checkpoint": {
     "repo": "Bizuayeu/GLM-5.4-TFQ6-3.2bpw-A8",
-    "revision": "TODO"
+    "revision": "e1d77afe1b705a39e39b08a84484bdf5224ac1eb"
   },
   "drafter": {
     "repo": "Inferact/GLM-5.4-DFlash2",

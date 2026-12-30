@@ -1,0 +1,100 @@
+# 手順
+
+[English](SETUP.md) · [概要](README.ja.md)
+
+まっさらな GB10 3 台から、最初の答えが返るまでです。半日を見てください。ほとんどはダウンロードの時間です。断りのない限り、コマンドは 3 台のそれぞれで、このリポジトリのフォルダから打ちます。
+
+## 1. 機械とケーブル
+
+- 128 GB の GB10（DGX Spark か互換機）3 台。CUDA 13.0 の toolkit が入っていること。kernel は DGX OS の NVIDIA の物で動かしています。
+- QSFP の口どうしを、2 台ごとに 1 本のケーブルで輪につなぎます。ケーブルごとに小さなサブネットを割り当て、ほかの 2 台からケーブル越しに届く住所を、1 台に 1 つ決めます。rank 0 のその住所が `MASTER` です。つなぎ方は[直結の手順](https://github.com/Bizuayeu/GLM-5.3-Flash-DGX-Sparks-BIZ/blob/main/docs/qsfp-network.ja.md)、ほかの準備は[ホストの準備](https://github.com/Bizuayeu/GLM-5.3-Flash-DGX-Sparks-BIZ/blob/main/docs/hosts.ja.md)にあります。どちらも同じ機械での手順です。
+- 1 台に約 320 GB のディスクの空き。
+- 長い prompt の前に、[GPU のクロックに上限をかけます](docs/speed.ja.md#熱)。
+
+モデルを動かす間は、ほかのプログラムを止めてください。119 GiB のうち 115 GiB を使います。
+
+## 2. ダウンロード
+
+重み 303 GiB と、投機用の重みを、**3 台とも**に置きます。回線が細ければ、1 台で取り、ケーブル越しに写してください。版は [`config/lock.json`](config/lock.json) にあります。
+
+```bash
+hf download Bizuayeu/GLM-5.4-TFQ6-3.2bpw-A8 --revision e1d77afe1b705a39e39b08a84484bdf5224ac1eb --local-dir ~/models/GLM-5.4-TFQ6-3.2bpw-A8
+hf download Inferact/GLM-5.4-DFlash2 --revision 395bae955efe3bb37d8ad810dc7c2faf61abc1bb --local-dir ~/models/GLM-5.4-DFlash2
+(cd ~/models/GLM-5.4-TFQ6-3.2bpw-A8 && sha256sum -c SHA256SUMS)
+```
+
+## 3. エンジンを組む
+
+1 台で打ちます。
+
+```bash
+bash scripts/build.sh
+```
+
+Zig と NCCL 2.30.7 と、[`config/lock.json`](config/lock.json) に書いた版のエンジンを取り、`state/engine/` に置きます。Zig と NCCL は、チェックサムを照らします。12〜16 分かかり、ほとんどは GPU の kernel の時間です。できたフォルダを、ほかの 2 台へ写してください。3 台が同じ byte を動かすためです。
+
+```bash
+rsync -a state/engine/ spark-1:GLM-5.4-Frugal-DGX-Sparks-BIZ/state/engine/     # spark-2 にも
+```
+
+## 4. 鍵
+
+3 台は、同じ鍵を持っていることを互いに確かめます。1 度だけ作り、ほかの機械を通さず、ケーブル越しに写します。
+
+```bash
+(umask 077; head -c 32 /dev/urandom | base64 > state/rank.key)
+scp -p state/rank.key spark-1:GLM-5.4-Frugal-DGX-Sparks-BIZ/state/             # spark-2 にも
+```
+
+## 5. 自分の設定ファイル
+
+```bash
+mkdir -p state && cp examples/site.env state/site.env
+```
+
+SSH の名前、フォルダ、`MASTER`、網の口の名前を、自分の値にします。同じファイルを、3 台と、起動の命令を出す機械に置きます。書かなかった物は、[`config/tp3.env`](config/tp3.env) の値になります。
+
+## 6. 照らす、起こす、尋ねる
+
+3 台に SSH できる機械なら、どこからでも打てます。
+
+```bash
+bash scripts/cluster.sh state/site.env check
+bash scripts/cluster.sh state/site.env start
+```
+
+`check` は、エンジン・設定・鍵・重みが 3 台で同じかと、メモリの空きを見ます。`start` は、同じ事を確かめてから 3 台を起こし、答えられるまで待ちます。最初の起動は、重みを全部読んでチェックサムを取るので、手元では約 13 分でした。2 回目からは 6 分です。
+
+rank 0 で尋ねます。
+
+```bash
+curl http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/json' \
+  -d '{"model": "GLM-5.4-TFQ6-3.2bpw-A8", "messages": [{"role": "user", "content": "3 つの言葉で挨拶してください。"}], "max_tokens": 200}'
+```
+
+モデルの名前が違う時は、`GET /v1/models` で分かります。API は OpenAI と同じ形です。待ち受けるのは rank 0 の中だけです。ほかの機械から使う時は、SSH のトンネルを使うか、`HOST` と `API_KEY_FILE` を一緒に決めてください。
+
+## 7. 正しく動いているかを見る
+
+- **網**：`grep 'via NET' state/logs/rank-0.log` の行が、全部 `NET/IB` になっていること。`NET/Socket` が出たら、設定ファイルの RDMA の名前が違います。何倍も遅くなります。
+- **メモリ**：`bash scripts/cluster.sh state/site.env status` で空きが出ます。手元では、起動の後に 4 GiB 以上残ります。
+- **長い prompt**：100 万の前に、3 万トークンで試してください。約 2 分半で読み終わるはずです。
+
+## 8. 止める
+
+```bash
+bash scripts/cluster.sh state/site.env stop
+```
+
+このレシピで起こした 3 つだけを止めます。ほかのプログラムには触りません。
+
+## うまくいかない時
+
+| 出る物 | 意味 |
+|---|---|
+| `check` の `differs from rank 0` | 下の行に、違うファイルの名前が出る。rank 0 から写す |
+| `a start needs 115 GiB available` | ほかのプログラムがメモリを使っている。デスクトップの画面だけで数 GiB 使うこともある |
+| `other users can read …rank.key` | `chmod 600 state/rank.key` |
+| `serve.sh: … GiB available, below 3: stopping the engine` | メモリの見張りが止めた。壊れてはいない。[場所を空ける](docs/memory.ja.md#場所が足りない時) |
+| 起動の途中の `rank R is gone` | 続けて log の終わりが出る。原因は、最初に止まった台の log にある。ほかの台には「相手がいなくなった」としか出ない |
+| 返事が始まるまで、毎回何分もかかる | 次の発言のたびに、会話を頭から読み直すため（[速さ](docs/speed.ja.md#どのくらい出るか)） |

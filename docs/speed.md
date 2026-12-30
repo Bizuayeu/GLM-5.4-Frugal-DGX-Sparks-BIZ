@@ -1,0 +1,59 @@
+# Speed: what a token costs, and what made it cheaper
+
+[日本語](speed.ja.md)
+
+All figures are from three GB10s joined in a ring, one conversation at a time, greedy.
+
+## What to expect
+
+| | Prompt | Decode, no drafts | Decode with DFlash 2 |
+|---|---|---|---|
+| Short prompts | | 10.2 tok/s | about 17 to 19 tok/s in chat¹ |
+| After 32,000 tokens | 207 tok/s | 9.0 | depends on the text |
+| After 128,000 tokens | 192 | 8.7 | depends on the text |
+| After 1,000,000 tokens | 116 to 119 | 8.0 | 20.8 on an answer in list form |
+
+¹ Eight chats of up to 384 tokens, measured with a BF16 cache (17.7) and with divided FP4 rows (18.8), not yet with this recipe's own cache.
+
+- **Reading is the long part.** 32,000 tokens take about two and a half minutes, 100,000 about eight and a half, a million two hours and twenty minutes. The divided cache keeps no finished prompts, so every new message in a conversation reads all of it again.
+- **Longer prompts read more slowly.** Of the time for a million tokens, somewhat under half grows with the square of the length. That comes from a fit to four lengths.
+- **Drafts help most where the text is predictable.** By kind of chat, a round kept from 5.2 tokens (worked arithmetic) down to 2.4 (a short story), with DFlash 2 at 4 bits.
+
+## What a token is made of
+
+One pass for one token, short context, no drafts, about 86 ms:
+
+| Part | ms |
+|---|---|
+| Routed experts | 28.6 |
+| Attention: projections before it | 14.4 to 15.0 |
+| Attention itself | 7.1 to 7.5 |
+| Attention: projections after it, mostly `o_proj` | 17.9 |
+| Sums between the machines | 7.3 |
+| Routers, head, index, dense layers and the rest | about 10 |
+
+The time is spent reading weights, about 9 GB a token on each machine, so whatever makes the weights smaller or the reading steadier helps. A pass that checks several drafted tokens costs 131 ms for two, 155 for three, 179 for four, 197 for five and 252 for eight.
+
+## What helped
+
+Each row is that one change, in and out, on this model.
+
+| Change | Effect | Launches each way | Where it is |
+|---|---|---|---|
+| Quantize an expert's input once a prompt chunk, not once a launch | prompts +14 to 16% | 2 | TensorFold `main` ([#12232](https://github.com/ashhart/TensorFold/pull/12232)) |
+| Check 2 to 8 drafted tokens with the kernels for one | chats with drafts +14% | 2 | `main` ([#12230](https://github.com/ashhart/TensorFold/pull/12230)) |
+| Run an expert's gate and up matrices side by side | decode without drafts +10% | 2 | `main` ([#12229](https://github.com/ashhart/TensorFold/pull/12229)) |
+| DFlash 2 at 4 bits instead of the model's MTP layer | chats +19% (17.1 against 14.4 tok/s) | 2 and 1 | this recipe's engine |
+| Two attention matrices divided over the machines | 3.5 ms a token less | 1 | `main` ([#11809](https://github.com/ashhart/TensorFold/pull/11809)), `TF_GLM_DSA_COLUMNS=1` |
+| Small sums over RDMA | the divided cache adds 18 ms a token, not 34 | 1 | `TF_ROCE=1` |
+| `o_proj` in TFQ v6 at 6.0 bits | decode without drafts +3%, none with | 2 | [#12376](https://github.com/ashhart/TensorFold/pull/12376) |
+
+## What did not
+
+- **Gathering four layers' cache rows in one exchange.** Exchanges a token fell from 106 to about 20, and the speed stayed where it was. The time went into the exchanges themselves, not their number; `TF_ROCE=1` was the answer.
+- **Several people at once on three machines.** Four chats at the same time gave 17.6 tok/s in all, what one gives alone: the engine takes a looped model's streams in turn. Three machines are for one person. For more, use four.
+- **Finer cache rows.** 6.0 bits a value instead of 4.5 read a million tokens 9% more slowly and answered no better ([validation](validation.md#a-million-tokens)).
+
+## Heat
+
+A long prompt is two hours of full load without a break. In the million-token run the hottest sensor reached 94.5 °C, and two of the three machines ran at a lower clock (2,000 instead of 2,200 MHz) nearly all the way. We cap the GPU clock at 2,200 MHz before long runs. GB10s have switched themselves off under loads like this; the [host tools of our GLM-5.3-Flash recipe](https://github.com/Bizuayeu/GLM-5.3-Flash-DGX-Sparks-BIZ/tree/main/host) set the cap and keep a record.

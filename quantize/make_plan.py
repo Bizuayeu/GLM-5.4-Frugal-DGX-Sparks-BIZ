@@ -5,6 +5,7 @@
 experts.npy: how often each expert was chosen, int64 [106][256]: a row a layer pass in running order (layers 0-53, 26-53 again, 54-77).
 Every other expert takes the converter's own --bits: 3.0 outside the loop, 4.0 inside it.
 """
+
 import json
 import sys
 
@@ -33,7 +34,9 @@ def main(counts, plan):
     with open(plan, "w", newline="\n") as f:
         json.dump({"tensors": tensors}, f, indent=0)
     share = [u[layer][low[layer]].sum() / u[layer].sum() for layer in OUTSIDE]
-    print(f"{len(tensors) // 3} experts of {len(OUTSIDE)} layers at 2.5 bits: {100 * np.mean(share):.1f}% of those layers' choices ({100 * min(share):.1f}% to {100 * max(share):.1f}% a layer), {100 * sum(u[x][low[x]].sum() for x in OUTSIDE) / c.sum():.1f}% of all")
+    print(
+        f"{len(tensors) // 3} experts of {len(OUTSIDE)} layers at 2.5 bits: {100 * np.mean(share):.1f}% of those layers' choices ({100 * min(share):.1f}% to {100 * max(share):.1f}% a layer), {100 * sum(u[x][low[x]].sum() for x in OUTSIDE) / c.sum():.1f}% of all"
+    )
 
 
 if __name__ == "__main__":
