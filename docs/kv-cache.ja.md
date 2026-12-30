@@ -10,6 +10,8 @@ GLM-5.4 は、トークンごとに、78 層のそれぞれで 576 値（潜在 
 | 1 値 4.5 bit、全台が全部を持つ | 30,852 byte | 30 GiB |
 | **1 値 4.5 bit、3 台で分ける（採用）** | 30,852 byte | **10 GiB** |
 
+この KV は、レシピの設計の一部です。重みは、この KV で動かす前提で作りました。元のモデルとの差は、BF16 の KV の時と同じくらいです（[検証](validation.ja.md#kv)）。
+
 ループの分は、ほとんど増えません。層 26〜53 の 2 周目は、1 周目の行をもう一度読み、自分の分は直近の 128 トークンだけを足すからです。
 
 ## 1 行の中身
@@ -48,5 +50,6 @@ BF16 の索引のキーは、この形では分けられません。照らす計
 
 - **会話は 1 本ずつです。** 分けた KV が受けるのは `--parallel 1` だけです。数人で使う時や、会話を行き来する時は、4 台で動かしてください。
 - **開発版だけの機能です。** この形の KV を TensorFold が受け入れるかは、[まだ決まっていません](https://github.com/ashhart/TensorFold/issues/12334)。
+- **NaN か無限大が入った行**：[`config/lock.json`](../config/lock.json) のエンジンは、そういう行を縮める時に作業用のメモリの外を読み、その行に保存される値が定まりません。ほかの行は正しく保存されます。開発版のブランチには、直しが入っています（[`ea30a60cd`](https://github.com/Bizuayeu/TensorFold/commit/ea30a60cd462d0c5cf3c77b5d678405189222292)）。そういう行は NaN として読み戻り、ふつうの値の行は 1 byte も変わりません。このレシピが次に固定するエンジンから入ります。
 
 置き方の手本は、MiaAI-Lab が GLM-5.3 を DGX Spark 3 台で動かした時のパッチです（[0112](https://github.com/MiaAI-Lab/GLM-5.3-EXL3-3x-DGX-Sparks-TensorFold/blob/eb6414b488c3bc58605cad3dc96391c7584d6bec/patches/0112-glm-full-cp-caches.patch)、[0113](https://github.com/MiaAI-Lab/GLM-5.3-EXL3-3x-DGX-Sparks-TensorFold/blob/eb6414b488c3bc58605cad3dc96391c7584d6bec/patches/0113-glm-full-context-parallel.patch)、[0115](https://github.com/MiaAI-Lab/GLM-5.3-EXL3-3x-DGX-Sparks-TensorFold/blob/eb6414b488c3bc58605cad3dc96391c7584d6bec/patches/0115-glm-full-kv-fp4.patch)、[0133](https://github.com/MiaAI-Lab/GLM-5.3-EXL3-3x-DGX-Sparks-TensorFold/blob/eb6414b488c3bc58605cad3dc96391c7584d6bec/patches/0133-glm-full-kv-fp4x.patch)）。向こうは Python のエンジン用なので、設計と数式を Zig と CUDA で書き直しました。

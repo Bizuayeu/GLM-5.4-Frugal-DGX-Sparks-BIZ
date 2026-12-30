@@ -49,7 +49,7 @@
 | 温度つきの会話で、下書きも同じ温度で選ぶ | 温度 1 の会話 +3%、字は同じ | 2 と 1 | `TF_GLM_DRAFT_NOISE=1` |
 | attention の行列 2 つを 3 台で分ける | 1 トークン −4 ms | 1 ずつ | `main`（[#11809](https://github.com/ashhart/TensorFold/pull/11809)）、`TF_GLM_DSA_COLUMNS=1` |
 | 小さな足し合わせを RDMA で送る | 分けた KV で増える時間が 34 ms から 18 ms に | 1 ずつ | `TF_ROCE=1` |
-| `o_proj` を TFQ v6 の 6.0 bit に | 投機なしの生成 +3%、投機ありは変わらず | 2 ずつ | [#12376](https://github.com/ashhart/TensorFold/pull/12376) |
+| `o_proj` を TFQ v6 の 6.0 bit に | 投機なしの生成 +3%、投機ありは変わらず | 2 ずつ | `main`（[#12376](https://github.com/ashhart/TensorFold/pull/12376)） |
 
 ## 効かなかった物
 

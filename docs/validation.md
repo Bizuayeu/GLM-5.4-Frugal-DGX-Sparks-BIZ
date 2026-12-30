@@ -31,7 +31,16 @@ The English text is the weak spot. The model seems to know it by heart (NLL 0.25
 
 ## The cache
 
-The cache stores 360 bytes a row instead of 1,152. Three long texts (code, English, Japanese; 16,000 rows each) were compared with the same weights on a BF16 cache:
+The 4.5-bit cache is part of this recipe's design, so what counts is the distance from the original model. The four short texts above, against the reference, with the same weights:
+
+| Cache | KL |
+|---|---|
+| **4.5 bits (used)** | **0.0437** |
+| BF16 | 0.0464 |
+
+The two are about as close (the difference is −0.0027 ± 0.0011). Do not read the lower value as a gain. The 8-bit keys were still in E4M3 for this.
+
+The two caches can also be compared with each other. The 4.5-bit one stores 360 bytes a row instead of 1,152, and how those bytes are used decides how far it lies from the BF16 one. Three long texts (code, English, Japanese; 16,000 rows each):
 
 | Added, one at a time | KL | Change |
 |---|---|---|
@@ -40,8 +49,7 @@ The cache stores 360 bytes a row instead of 1,152. Three long texts (code, Engli
 | The newest 64 rows read in BF16 | 0.0109 | −0.0035 ± 0.0002 |
 | **RoPE and index keys in int8 (used)** | **0.0097** | −0.0012 ± 0.0002 |
 
-- The loss does not grow with the position inside those 16,000 rows. Longer texts were not measured this way.
-- On the four short texts, against the reference, the 4.5-bit cache is as close as the BF16 one (0.0437 against 0.0464, with the keys still in E4M3). Read that as "no loss visible", not as "better".
+- The difference does not grow with the position inside those 16,000 rows. Longer texts were not measured this way.
 - **Dividing the cache over the three machines changes no answer.** Every row of a 14,000-token text has the same probabilities, bit for bit, divided or not. That was measured with BF16 rows and with FP4 rows; the 4.5-bit form exists only divided.
 
 ## Speculation

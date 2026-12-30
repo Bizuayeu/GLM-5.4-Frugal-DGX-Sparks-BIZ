@@ -49,7 +49,7 @@ Each row is that one change, in and out, on this model. The RDMA row is the exce
 | At a temperature, draw the drafts at the same one | chats at temperature 1 +3%, the same text | 2 and 1 | `TF_GLM_DRAFT_NOISE=1` |
 | Two attention matrices divided over the machines | 4 ms a token less | 1 | `main` ([#11809](https://github.com/ashhart/TensorFold/pull/11809)), `TF_GLM_DSA_COLUMNS=1` |
 | Small sums over RDMA | the divided cache adds 18 ms a token, not 34 | 1 | `TF_ROCE=1` |
-| `o_proj` in TFQ v6 at 6.0 bits | decode without drafts +3%, none with | 2 | [#12376](https://github.com/ashhart/TensorFold/pull/12376) |
+| `o_proj` in TFQ v6 at 6.0 bits | decode without drafts +3%, none with | 2 | `main` ([#12376](https://github.com/ashhart/TensorFold/pull/12376)) |
 
 ## What did not
 

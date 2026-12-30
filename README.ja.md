@@ -11,7 +11,7 @@ GLM-5.4 の重みは 7,540 億個あります。このレシピは、それを G
 | 文脈 | 1,048,576 トークン、会話は 1 本ずつ |
 | 読み込み | 32,000 トークンを 2 分半、1,000,000 トークンを 2 時間 20 分 |
 | 生成 | 投機なしで 10 tok/s、投機ありの会話で約 17〜19 tok/s |
-| 損 | BF16 版に対する KL が、4 本の文で 0.046 |
+| 元のモデルとの差 | 短い文 4 本で KL 0.0437。BF16 の KV なら 0.0464 |
 
 ## 向いている使い方
 
@@ -44,7 +44,8 @@ bash scripts/cluster.sh state/site.env start
 
 BF16 版をそのまま通すプログラムを作り、答えを 1 行ずつ比べました。表と、そこから言えない事は[検証](docs/validation.ja.md)にあります。要点は次のとおりです。
 
-- 量子化した重みの損は、KL で 0.046 です。大半は、モデルが暗記していると見られる 1 本の文で出ました。長い文（1 本 16,000 トークン）では、4.5 bit の KV の答えは、BF16 の KV の答えと KL で 0.0097 違います。
+- 4.5 bit の KV は、このレシピの設計の一部です。重みは、この KV で動かす前提で作りました。元のモデルとの差は、BF16 の KV の時と同じくらいです。短い文 4 本の KL は 0.0437 で、BF16 の KV では 0.0464 でした（8 bit のキーが、まだ E4M3 の時）。差の大半は、モデルが暗記していると見られる 1 本の文で出ました。
+- 長い文（1 本 16,000 トークン）では、2 つの KV の答えの間の差が、KL で 0.0097 です。
 - 100 万トークンに隠した 12 個の事実を全部見つけ、どこにも書いていない 2 個には「none」と答えます。
 - 離れた 3 つの事実を組み合わせる問いは、100 万トークンで 16 問中 12 問、10 万トークンで 15〜16 問の正解です。BF16 の KV でも、載る長さまでは同じように落ちます。
 - コードや推論のベンチマークは、まだ回していません。
@@ -56,8 +57,8 @@ BF16 版をそのまま通すプログラムを作り、答えを 1 行ずつ比
 | 部品 | 状態 |
 |---|---|
 | TFQ v6 の expert、MXFP8 の重み、expert と投機の高速化 | `main` に入った |
-| TFQ v6 の `o_proj` | [#12376](https://github.com/ashhart/TensorFold/pull/12376) |
-| GLM-5.4 のループ | [#12422](https://github.com/ashhart/TensorFold/pull/12422)（@ajensenwaud） |
+| TFQ v6 の `o_proj` | `main` に入った（[#12376](https://github.com/ashhart/TensorFold/pull/12376)） |
+| GLM-5.4 のループと配信 | [#12422](https://github.com/ashhart/TensorFold/pull/12422) と [#12724](https://github.com/ashhart/TensorFold/pull/12724)（@ajensenwaud） |
 | 3 台で分ける KV | [#12434](https://github.com/ashhart/TensorFold/pull/12434) |
 | 4.5 bit の KV | [#12453](https://github.com/ashhart/TensorFold/pull/12453)。TensorFold が受け入れるかは[まだ決まっていない](https://github.com/ashhart/TensorFold/issues/12334) |
 

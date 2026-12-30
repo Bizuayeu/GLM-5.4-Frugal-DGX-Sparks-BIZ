@@ -10,6 +10,8 @@ GLM-5.4 keeps, for every token and each of its 78 layers, one row of 576 values 
 | 4.5 bits a value, every machine holds all | 30,852 bytes | 30 GiB |
 | **4.5 bits a value, divided over the machines (used)** | 30,852 bytes | **10 GiB** |
 
+This cache is part of the recipe's design: the weights are meant to run with it. The answers are about as close to the original model as with a BF16 cache ([validation](validation.md#the-cache)).
+
 The loop costs almost nothing here. The second pass over layers 26 to 53 reads the first pass's rows again and adds only the newest 128 tokens of its own.
 
 ## The row
@@ -48,5 +50,6 @@ Dividing costs about 12% of the decode speed, or 12 ms a token, and the finer ro
 
 - **One conversation at a time.** The divided cache serves `--parallel 1`. For several people, or for going back and forth between conversations, use four machines.
 - **Only on a development branch.** Whether TensorFold will take a cache of this form is [an open question](https://github.com/ashhart/TensorFold/issues/12334).
+- **A row that holds a NaN or an infinity.** When the engine in [`config/lock.json`](../config/lock.json) packs such a row, it reads outside its work buffer, so what it stores for that row is undefined. The other rows are stored correctly. The development branch has the fix ([`ea30a60cd`](https://github.com/Bizuayeu/TensorFold/commit/ea30a60cd462d0c5cf3c77b5d678405189222292)): such a row reads back as NaN, and rows of ordinary values keep every byte. The next engine this recipe locks will include it.
 
 The layout follows patches by MiaAI-Lab for GLM-5.3 on three DGX Sparks ([0112](https://github.com/MiaAI-Lab/GLM-5.3-EXL3-3x-DGX-Sparks-TensorFold/blob/eb6414b488c3bc58605cad3dc96391c7584d6bec/patches/0112-glm-full-cp-caches.patch), [0113](https://github.com/MiaAI-Lab/GLM-5.3-EXL3-3x-DGX-Sparks-TensorFold/blob/eb6414b488c3bc58605cad3dc96391c7584d6bec/patches/0113-glm-full-context-parallel.patch), [0115](https://github.com/MiaAI-Lab/GLM-5.3-EXL3-3x-DGX-Sparks-TensorFold/blob/eb6414b488c3bc58605cad3dc96391c7584d6bec/patches/0115-glm-full-kv-fp4.patch), [0133](https://github.com/MiaAI-Lab/GLM-5.3-EXL3-3x-DGX-Sparks-TensorFold/blob/eb6414b488c3bc58605cad3dc96391c7584d6bec/patches/0133-glm-full-kv-fp4x.patch)). Those are for a Python engine; here the design and the arithmetic were written again in Zig and CUDA.

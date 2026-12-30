@@ -11,7 +11,7 @@ GLM-5.4 has 754 billion weights. This recipe runs it on three GB10 systems (DGX 
 | Context | 1,048,576 tokens, one conversation at a time |
 | Reading | 32,000 tokens in two and a half minutes, 1,000,000 in 2 h 20 min |
 | Decode | 10 tok/s without drafts, about 17 to 19 in chat with them |
-| Loss | KL 0.046 against the BF16 release over four texts |
+| Distance from the original model | KL 0.0437 over four short texts; 0.0464 with a BF16 cache |
 
 ## Who it is for
 
@@ -44,7 +44,8 @@ As released in MXFP8, with a BF16 cache, the model would need 338 GiB on each of
 
 The answers were compared, row by row, with a plain program that runs the BF16 release. [Validation](docs/validation.md) has the tables and what they cannot show. In brief:
 
-- The quantized weights lose a KL of 0.046, most of it on a text the model seems to know by heart. On long texts, 16,000 tokens each, answers with the 4.5-bit cache differ from those with a BF16 one by a KL of 0.0097.
+- The 4.5-bit cache is part of this recipe's design, and the weights are meant to run with it. With it, the answers are about as close to the original model as with a BF16 cache: a KL of 0.0437 and 0.0464 over four short texts. Its 8-bit keys were still in E4M3 then. Most of the difference comes from one text that the model seems to know by heart.
+- On long texts, 16,000 tokens each, the answers with the two caches lie a KL of 0.0097 apart.
 - It finds all 12 facts hidden in a million tokens, and says "none" for the two that are not there.
 - Asked to combine three facts from far apart, it gets 12 of 16 at a million tokens and 15 or 16 at 100,000. A BF16 cache falls off in the same way, as far as it fits.
 - Coding and reasoning benchmarks have not been run.
@@ -56,8 +57,8 @@ The engine is a [development branch](https://github.com/Bizuayeu/TensorFold/tree
 | Part | State |
 |---|---|
 | Experts in TFQ v6, MXFP8 weights, faster experts and drafts | in `main` |
-| `o_proj` in TFQ v6 | [#12376](https://github.com/ashhart/TensorFold/pull/12376) |
-| GLM-5.4's loop | [#12422](https://github.com/ashhart/TensorFold/pull/12422), by @ajensenwaud |
+| `o_proj` in TFQ v6 | in `main` ([#12376](https://github.com/ashhart/TensorFold/pull/12376)) |
+| GLM-5.4's loop, and serving it | [#12422](https://github.com/ashhart/TensorFold/pull/12422) and [#12724](https://github.com/ashhart/TensorFold/pull/12724), by @ajensenwaud |
 | The cache divided over three machines | [#12434](https://github.com/ashhart/TensorFold/pull/12434) |
 | The cache at 4.5 bits | [#12453](https://github.com/ashhart/TensorFold/pull/12453); whether TensorFold takes it is [open](https://github.com/ashhart/TensorFold/issues/12334) |
 
