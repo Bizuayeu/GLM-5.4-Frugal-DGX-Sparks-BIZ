@@ -1,0 +1,14 @@
+{
+ "kind": "chains",
+ "seed": "1",
+ "size": 300000,
+ "cache": "4.5 bits, keys in E4M3",
+ "drafts": "none",
+ "right": 11,
+ "questions": 16,
+ "new": 773,
+ "why": "stop",
+ "first_s": 1656.9,
+ "last_s": 1746.5,
+ "text": "Gather notes:\n\n- copper metronome: Tomas Okafor. Tomas Okafor works in Amber Falcon building. Door code Amber Falcon: 1585.\n- copper globe: Mira Castellano. Mira Castellano works in Amber Heron building. Door code Amber Heron: 8749.\n- copper telescope: Ingrid Castellano. Ingrid Castellano works in Amber Otter building. Door code Amber Otter: 5997.\n- marble telescope: Ingrid Lindqvist. Ingrid Lindqvist works in Scarlet Badger building. Door code Scarlet Badger: 5509.\n- walnut globe: Mira Castellano → Amber Heron, 8749.\n- brass kettle: Mira Lindqvist. Mira Lindqvist works in Cobalt Badger building. Door code Cobalt Badger: 6036.\n- walnut telescope: Ingrid Novak. Ingrid Novak works in Cobalt Heron building. Door code Cobalt Heron: 3857.\n- brass globe: Tomas Novak. Tomas Novak works in Scarlet Otter building. Door code Scarlet Otter: 1435.\n- brass telescope: Tomas Lindqvist. Tomas Lindqvist works in Amber Badger building. Door code Amber Badger: 9444.\n- walnut kettle: Rafael Novak. Rafael Novak works in Ivory Falcon building. Door code Ivory Falcon: 5237.\n- marble globe: Mira Novak. Mira Novak works in Scarlet Heron building. Door code Scarlet Heron: 6755.\n- copper kettle: Mira Okafor. Mira Okafor works in Scarlet Falcon building. Door code Scarlet Falcon: 8083.\n- brass metronome: Rafael Castellano. Rafael Castellano works in Ivory Heron building. Door code Ivory Heron: 5134.\n- marble metronome: Rafael Okafor. Rafael Okafor works in Ivory Falcon building. Door code Ivory Falcon: 5237.\n- marble kettle: Tomas Castellano. Tomas Castellano works in Scarlet Otter building. Door code Scarlet Otter: 1435.\n- walnut metronome: Rafael Lindqvist. Rafael Lindqvist works in Ivory Otter building. Door code Ivory Otter: 3018.</think>- copper metronome: Tomas Okafor, Amber Falcon, 1585\n- copper globe: Mira Castellano, Amber Heron, 8749\n- copper telescope: Ingrid Castellano, Amber Otter, 5997\n- marble telescope: Ingrid Lindqvist, Scarlet Badger, 5509\n- walnut globe: Mira Castellano, Amber Heron, 8749\n- brass kettle: Mira Lindqvist, Cobalt Badger, 6036\n- walnut telescope: Ingrid Novak, Cobalt Heron, 3857\n- brass globe: Tomas Novak, Scarlet Otter, 1435\n- brass telescope: Tomas Lindqvist, Amber Badger, 9444\n- walnut kettle: Rafael Novak, Ivory Falcon, 5237\n- marble globe: Mira Novak, Scarlet Heron, 6755\n- copper kettle: Mira Okafor, Scarlet Falcon, 8083\n- brass metronome: Rafael Castellano, Ivory Heron, 5134\n- marble metronome: Rafael Okafor, Ivory Falcon, 5237\n- marble kettle: Tomas Castellano, Scarlet Otter, 1435\n- walnut metronome: Rafael Lindqvist, Ivory Otter, 3018"
+}

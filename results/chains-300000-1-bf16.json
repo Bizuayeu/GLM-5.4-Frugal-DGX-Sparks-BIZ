@@ -1,0 +1,14 @@
+{
+ "kind": "chains",
+ "seed": "1",
+ "size": 300000,
+ "cache": "BF16",
+ "drafts": "none",
+ "right": 4,
+ "questions": 16,
+ "new": 552,
+ "why": "stop",
+ "first_s": 1551.1,
+ "last_s": 1625.4,
+ "text": "Gather notes:\n\n- copper metronome: signed out by Tomas Okafor. Tomas Okafor works in Amber Falcon building. Door code Amber Falcon: 1585.\n- copper globe: signed out by Mira Castellano. Mira Castellano works in Amber Heron building. Door code Amber Heron: 8749.\n- copper telescope: signed out by Ingrid Castellano. Ingrid Castellano works in Amber Otter building. Door code Amber Otter: 5997.\n- marble telescope: signed out by Ingrid Lindqvist. Ingrid Lindqvist works in Scarlet Badger building. Door code Scarlet Badger: 5509.\n- walnut globe: signed out by Mira Castellano → Amber Heron, 8749.\n- brass kettle: signed out by Mira Lindqvist. Mira Lindqvist works in Cobalt Badger building. Door code Cobalt Badger: 6036.\n- walnut telescope: signed out by Ingrid Novak. Ingrid Novak works in Cobalt Heron building. Door code Cobalt Heron: 3857.\n- brass globe: signed out by Tomas Novak. Tomas Novak — works where? Notes: \"Tomas Lindqvist works in the Amber Badger building\", \"Tomas Castellano works in the Scarlet Otter building\", \"Tomas Okafor works in the Amber Falcon building\". No Tomas Novak. → none, and subsequent steps none.\n- brass telescope: none\n- walnut kettle: none\n- marble globe: none\n- copper kettle: none\n- brass metronome: none\n- marble metronome: none\n- marble kettle: none\n- walnut metronome: none</think>- copper metronome: Tomas Okafor, Amber Falcon, 1585\n- copper globe: Mira Castellano, Amber Heron, 8749\n- copper telescope: Ingrid Castellano, Amber Otter, 5997\n- marble telescope: Ingrid Lindqvist, Scarlet Badger, 5509\n- walnut globe: Mira Castellano, Amber Heron, 8749\n- brass kettle: Mira Lindqvist, Cobalt Badger, 6036\n- walnut telescope: Ingrid Novak, Cobalt Heron, 3857\n- brass globe: none\n- brass telescope: none\n- walnut kettle: none\n- marble globe: none\n- copper kettle: none\n- brass metronome: none\n- marble metronome: none\n- marble kettle: none\n- walnut metronome: none"
+}

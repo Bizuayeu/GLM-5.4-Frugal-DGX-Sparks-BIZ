@@ -1,0 +1,14 @@
+{
+ "kind": "facts",
+ "seed": "0",
+ "size": 250000,
+ "cache": "4.5 bits, keys in E4M3",
+ "drafts": "none",
+ "right": 14,
+ "questions": 14,
+ "new": 237,
+ "why": "stop",
+ "first_s": 1436.5,
+ "last_s": 1463.5,
+ "text": "Extract notes:\n- violet umbrella: 2742\n- paper lantern: 4446\n- iron doorstop: 3651\n- leather atlas: 1309\n- cedar toolbox: 6628\n- glass thermometer: 3833\n- porcelain owl: 1601\n- marble chess set: 7460\n- silver whistle: 1812\n- velvet curtain: 5399\n- copper kettle: 5834\n- brass telescope: 3959\n- bamboo ladder: none\n- wooden abacus: none</think>marble chess set: 7460\nbamboo ladder: none\nbrass telescope: 3959\ncopper kettle: 5834\nglass thermometer: 3833\nporcelain owl: 1601\nviolet umbrella: 2742\nleather atlas: 1309\npaper lantern: 4446\nsilver whistle: 1812\nvelvet curtain: 5399\niron doorstop: 3651\nwooden abacus: none\ncedar toolbox: 6628"
+}

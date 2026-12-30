@@ -1,0 +1,14 @@
+{
+ "kind": "chains",
+ "seed": "1",
+ "size": 957,
+ "cache": "4.5 bits, keys in int8",
+ "drafts": "DFlash 2, 4 bits",
+ "right": 16,
+ "questions": 16,
+ "new": 551,
+ "why": "stop",
+ "first_s": 4.1,
+ "last_s": 27.7,
+ "text": "copper metronome: Tomas Okafor, Amber Falcon, 1585.\ncopper globe: none.\ncopper telescope: Ingrid Castellano, Amber Otter, 5997.\nmarble telescope: Ingrid Lindqvist, Scarlet Badger, 5509.\nwalnut globe: Mira Castellano, Amber Heron, 8749.\nbrass kettle: Mira Lindqvist, Cobalt Badger — code? Not listed. So none.\nwalnut telescope: Ingrid Novak, Ivory Badger, 7996.\nbrass globe: Tomas Novak — building? none.\nbrass telescope: Tomas Lindqvist, Amber Badger, 9444.\nwalnut kettle: Rafael Novak, Ivory Falcon, 5237.\nmarble globe: Mira Novak, Scarlet Heron, 6755.\ncopper kettle: Mira Okafor, Scarlet Falcon, 8083.\nbrass metronome: Rafael Castellano, Ivory Heron, 5134.\nmarble metronome: Rafael Okafor, Cobalt Otter, 3113.\nmarble kettle: Tomas Castellano, Scarlet Otter, 1435.\nwalnut metronome: Rafael Lindqvist, Ivory Otter, 3018.</think>- copper metronome: Tomas Okafor, Amber Falcon, 1585\n- copper globe: none, none, none\n- copper telescope: Ingrid Castellano, Amber Otter, 5997\n- marble telescope: Ingrid Lindqvist, Scarlet Badger, 5509\n- walnut globe: Mira Castellano, Amber Heron, 8749\n- brass kettle: Mira Lindqvist, Cobalt Badger, none\n- walnut telescope: Ingrid Novak, Ivory Badger, 7996\n- brass globe: Tomas Novak, none, none\n- brass telescope: Tomas Lindqvist, Amber Badger, 9444\n- walnut kettle: Rafael Novak, Ivory Falcon, 5237\n- marble globe: Mira Novak, Scarlet Heron, 6755\n- copper kettle: Mira Okafor, Scarlet Falcon, 8083\n- brass metronome: Rafael Castellano, Ivory Heron, 5134\n- marble metronome: Rafael Okafor, Cobalt Otter, 3113\n- marble kettle: Tomas Castellano, Scarlet Otter, 1435\n- walnut metronome: Rafael Lindqvist, Ivory Otter, 3018"
+}

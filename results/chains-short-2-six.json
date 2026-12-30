@@ -1,0 +1,14 @@
+{
+ "kind": "chains",
+ "seed": "2",
+ "size": 959,
+ "cache": "6.0 bits, keys in E4M3",
+ "drafts": "none",
+ "right": 16,
+ "questions": 16,
+ "new": 783,
+ "why": "stop",
+ "first_s": 4.1,
+ "last_s": 79.4,
+ "text": "Map people→building→code.\n\nRafael Castellano: Ivory Otter 3734.\nIngrid Castellano: Scarlet Heron 2012.\nRafael Novak: Scarlet Falcon 5056.\nRafael Lindqvist: Cobalt Heron 5089.\nMira Castellano: Ivory Badger 6978.\nRafael Okafor: Ivory Falcon 1353.\nMira Lindqvist: Ivory Heron 9657.\nIngrid Lindqvist: Cobalt Otter 3826.\nIngrid Novak: Cobalt Badger 1095.\nTomas Castellano: Amber Heron — no code → none.\nTomas Novak: Amber Falcon 2377.\nTomas Lindqvist: Amber Otter 7736.\nTomas Okafor: Cobalt Falcon 4213.\nMira Novak: Amber Badger 4641.\nIngrid Okafor: Scarlet Badger 1458.\nMira Okafor: no building → none.\n\nObjects:\nmarble kettle: Ingrid Novak, Cobalt Badger, 1095\ncopper kettle: Mira Novak, Amber Badger, 4641\ncopper metronome: Mira Lindqvist, Ivory Heron, 9657\nbrass globe: Mira Okafor, none, none\nmarble globe: Ingrid Castellano, Scarlet Heron, 2012\ncopper globe: Rafael Lindqvist, Cobalt Heron, 5089\nwalnut telescope: none, none, none\nwalnut globe: Tomas Okafor, Cobalt Falcon, 4213\nwalnut kettle: Tomas Castellano, Amber Heron, none\nbrass metronome: Tomas Novak, Amber Falcon, 2377\nwalnut metronome: Ingrid Lindqvist, Cobalt Otter, 3826\nbrass telescope: Tomas Lindqvist, Amber Otter, 7736\ncopper telescope: Ingrid Okafor, Scarlet Badger, 1458\nmarble metronome: Mira Castellano, Ivory Badger, 6978\nmarble telescope: Rafael Okafor, Ivory Falcon, 1353\nbrass kettle: Rafael Castellano, Ivory Otter, 3734</think>- marble kettle: Ingrid Novak, Cobalt Badger, 1095\n- copper kettle: Mira Novak, Amber Badger, 4641\n- copper metronome: Mira Lindqvist, Ivory Heron, 9657\n- brass globe: Mira Okafor, none, none\n- marble globe: Ingrid Castellano, Scarlet Heron, 2012\n- copper globe: Rafael Lindqvist, Cobalt Heron, 5089\n- walnut telescope: none, none, none\n- walnut globe: Tomas Okafor, Cobalt Falcon, 4213\n- walnut kettle: Tomas Castellano, Amber Heron, none\n- brass metronome: Tomas Novak, Amber Falcon, 2377\n- walnut metronome: Ingrid Lindqvist, Cobalt Otter, 3826\n- brass telescope: Tomas Lindqvist, Amber Otter, 7736\n- copper telescope: Ingrid Okafor, Scarlet Badger, 1458\n- marble metronome: Mira Castellano, Ivory Badger, 6978\n- marble telescope: Rafael Okafor, Ivory Falcon, 1353\n- brass kettle: Rafael Castellano, Ivory Otter, 3734"
+}

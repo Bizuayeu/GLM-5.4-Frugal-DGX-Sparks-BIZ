@@ -1,0 +1,14 @@
+{
+ "kind": "facts",
+ "seed": "0",
+ "size": 1000000,
+ "cache": "4.5 bits, keys in E4M3",
+ "drafts": "none",
+ "right": 14,
+ "questions": 14,
+ "new": 126,
+ "why": "stop",
+ "first_s": 8598.3,
+ "last_s": 8613.9,
+ "text": "Extract room numbers from the inventory notes.</think>glass thermometer: 5725\nvelvet curtain: 9551\nviolet umbrella: none\nmarble chess set: 7261\nleather atlas: 7504\niron doorstop: 8418\nbrass telescope: 3753\nsilver whistle: 2449\nporcelain owl: none\ncopper kettle: 8391\ncedar toolbox: 5731\npaper lantern: 8009\nbamboo ladder: 5973\nwooden abacus: 5062"
+}

@@ -1,0 +1,14 @@
+{
+ "kind": "chains",
+ "seed": "1",
+ "size": 300000,
+ "cache": "6.0 bits, keys in E4M3",
+ "drafts": "none",
+ "right": 2,
+ "questions": 16,
+ "new": 698,
+ "why": "stop",
+ "first_s": 1889.9,
+ "last_s": 1973.0,
+ "text": "Gather notes:\n\nObjects signed out:\n- walnut metronome: Rafael Lindqvist\n- brass telescope: Tomas Lindqvist\n- brass kettle: Mira Lindqvist\n- copper kettle: Mira Okafor\n- copper telescope: Ingrid Castellano\n- copper metronome: Tomas Okafor\n- marble telescope: Ingrid Lindqvist\n- marble metronome: Rafael Okafor\n- walnut telescope: Ingrid Novak\n- marble globe: Mira Novak\n- walnut globe: Mira Castellano\n- brass globe: Tomas Novak\n- marble kettle: Tomas Castellano\n- walnut kettle: Rafael Novak\n- brass metronome: Rafael Castellano\n- copper globe: none\n\nPeople → buildings:\n- Rafael Lindqvist: Ivory Otter (code 3113)\n- Tomas Lindqvist: Amber Badger (9444)\n- Mira Lindqvist: Cobalt Badger (6036)\n- Mira Okafor: Scarlet Falcon (8083)\n- Ingrid Castellano: Amber Otter (5997)\n- Tomas Okafor: Amber Falcon (1585)\n- Ingrid Lindqvist: Scarlet Badger (5509)\n- Rafael Okafor: Ivory Falcon (5237)\n- Ingrid Novak: Cobalt Heron (3857)\n- Mira Novak: Scarlet Heron (6755)\n- Mira Castellano: Amber Heron (8749)\n- Tomas Novak: Scarlet Otter (1435)\n- Tomas Castellano: Scarlet Otter (1435)\n- Rafael Novak: Ivory Falcon (5237)\n- Rafael Castellano: Ivory Heron (5134)\n\nDoor codes check: Ivory Otter 3018? Wait — \"the door code of the Ivory Otter building is 3018\" and \"the door code of the Cobalt Otter building is 3113\". Rafael Lindqvist works in Ivory Otter → 3018. Cobalt Otter 3113 (Rafael Okafor works in Cobalt Otter).\n\nRafael Okafor: Cobalt Otter → 3113.\n\nCheck others: Amber Badger 9444 ✓; Cobalt Badger 6036 ✓; Scarlet Falcon 8083 ✓; Amber Otter 5997 ✓; Amber Falcon 1585 ✓; Scarlet Badger 5509 ✓; Ivory Falcon 5237 ✓; Cobalt Heron 3857 ✓; Scarlet Heron 6755 ✓; Amber Heron 8749 ✓; Scarlet Otter 1435 ✓; Ivory Heron 5134 ✓.\n\nCopper globe: none, and steps after it none.</think>- copper metronome: Tomas Okafor, Amber Falcon, 1585\n- copper globe: none\n- copper telescope: none\n- marble telescope: none\n- walnut globe: none\n- brass kettle: none\n- walnut telescope: none\n- brass globe: none\n- brass telescope: none\n- walnut kettle: none\n- marble globe: none\n- copper kettle: none\n- brass metronome: none\n- marble metronome: none\n- marble kettle: none\n- walnut metronome: none"
+}

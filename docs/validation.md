@@ -77,6 +77,18 @@ The notes stand out from the text around them, so this is an easy test. The keys
 
 **With drafts.** The same million-token prompt gave the same text, letter for letter, at 20.8 tok/s instead of 8.0. The answer is a list in a fixed form, and 91% of the drafts landed. Ordinary chat lands about 80%, so expect less.
 
+## Run them yourself
+
+[`results/`](../results/) holds the answers behind the two tables above, word for word. [`validate/long_prompt.py`](../validate/long_prompt.py) grades them, and makes the same questions again:
+
+```bash
+pip install tokenizers
+python validate/long_prompt.py build chains 100000 1 --tokenizer ~/models/GLM-5.4-TFQ6-3.2bpw-A8/tokenizer.json --text state/build/tensorfold -o /tmp/chains.json
+python validate/long_prompt.py ask http://127.0.0.1:8080 /tmp/chains.json -o /tmp/answer.json
+```
+
+A seed fixes the notes, the questions and the answers. The text around them comes from the folder you name, ours from TensorFold's sources of 27 December, so your prompt is not ours token for token. Start with 30,000 tokens; a million take two hours and twenty minutes.
+
 ## What was not checked
 
 - Coding and reasoning benchmarks, and the quality of long summaries.

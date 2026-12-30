@@ -77,6 +77,18 @@ KV の 1 行は、1,152 byte でなく 360 byte で持ちます。長い文 3 �
 
 **投機を足した時。** 同じ 100 万トークンの prompt で、1 文字も違わない答えが、毎秒 8.0 でなく 20.8 トークンで出ました。決まった形の一覧で答える問いなので、下書きの 91% が当たっています。普段の会話で当たるのは 8 割ほどで、伸びはこれより小さくなります。
 
+## 自分で回す
+
+上の 2 つの表の元になった答えは、[`results/`](../results/) に原文のまま置いてあります。[`validate/long_prompt.py`](../validate/long_prompt.py) が採点し、同じ問いを作り直します。
+
+```bash
+pip install tokenizers
+python validate/long_prompt.py build chains 100000 1 --tokenizer ~/models/GLM-5.4-TFQ6-3.2bpw-A8/tokenizer.json --text state/build/tensorfold -o /tmp/chains.json
+python validate/long_prompt.py ask http://127.0.0.1:8080 /tmp/chains.json -o /tmp/answer.json
+```
+
+番号（seed）が同じなら、注・問い・正解は同じです。周りの文は、指定したフォルダから取ります。手元では 12 月 27 日の TensorFold のソースを使ったので、prompt の全部のトークンまでは同じになりません。初めは 3 万トークンで試してください。100 万トークンには 2 時間 20 分かかります。
+
 ## 確かめていないこと
 
 - コードや推論のベンチマークと、長い要約の質。

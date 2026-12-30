@@ -1,0 +1,14 @@
+{
+ "kind": "facts",
+ "seed": "0",
+ "size": 30000,
+ "cache": "4.5 bits, keys in E4M3",
+ "drafts": "none",
+ "right": 14,
+ "questions": 14,
+ "new": 117,
+ "why": "stop",
+ "first_s": 147.9,
+ "last_s": 160.9,
+ "text": "</think>violet umbrella: 7095\nsilver whistle: 2258\nporcelain owl: 1961\niron doorstop: 9583\nwooden abacus: 3276\nleather atlas: 1359\npaper lantern: 5561\nmarble chess set: none\ncopper kettle: none\nglass thermometer: 8182\nbrass telescope: 7495\nbamboo ladder: 9022\ncedar toolbox: 2838\nvelvet curtain: 8328"
+}
