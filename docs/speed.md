@@ -8,12 +8,12 @@ All figures are from three GB10s joined in a ring, one conversation at a time, g
 
 | | Prompt | Decode, no drafts | Decode with DFlash 2 |
 |---|---|---|---|
-| Short prompts | | 10.2 tok/s | about 18 tok/s in chat¹ |
+| Short prompts | | 10.2 tok/s | 17 to 18 tok/s in chat¹ |
 | After 32,000 tokens | 207 tok/s | 9.0 | depends on the text |
 | After 128,000 tokens² | 192 | 8.7 | depends on the text |
 | After 1,000,000 tokens | 116 to 119; **142** on this recipe's engine³ | 8.0 | 20.8 and 22.6 on answers in list form |
 
-¹ Eight chats of 384 tokens each, all tokens over all seconds, the wait for the first token included, thinking at `max`: 17.9 in both launches with this recipe's settings, from 15.8 (everyday advice) to 24.3 (worked arithmetic). One machine lowered its clock during the last two chats of the second launch. An undivided BF16 cache gave 20.3, but it leaves no room for a long context.
+¹ Eight chats of 384 tokens each, all tokens over all seconds, the wait for the first token included, thinking at `max`: 17.9 in both launches with this recipe's settings, from 15.8 (everyday advice) to 24.3 (worked arithmetic). One machine lowered its clock during the last two chats of the second launch. An undivided BF16 cache gave 20.3, but it leaves no room for a long context. A third launch, on another day, wrote the same texts at 17.0. About 1% of the difference is that we asked from another machine, through an SSH tunnel; the rest we cannot explain yet. Asked at `high`, the eight chats ran at 16.4 there. Both were run again in the opposite order, after heat had lowered one machine's clock: 15.0 at `high`, 14.5 at `max`. So the setting decides how long it thinks, and made no clear difference to the speed.
 
 ² One machine lowered its clock during this run. The rows for 32,000 and 128,000 tokens were measured with room for 135,168 tokens and E4M3 keys; with room for a million, 32,000 tokens gave 204 and 8.85 tok/s. All prompt speeds in this table but the 142 are from before a prompt's experts ran in one pass ([below](#what-helped)); the engine this recipe locks reads faster.
 
@@ -33,6 +33,8 @@ The engine keeps the last conversation in place (`PROMPT_CACHE_GIB=0.5`). From t
 | 85,333 tokens | 487.5 s | 18.3 s |
 
 At a million tokens, on this recipe's engine, the first word of the next reply came after 17.4 s, and again after 17.2 s for the message after that. Reading from the start had taken 1 h 57 min.
+
+An agent that sends its whole history every time gains most. One coding task (mini-swe-agent, `high`) took 35 requests and 24 minutes, and its longest prompt was 33,163 tokens. Of all the prompt tokens it sent, 91% were still in place. It wrote at 10.6 tok/s, slower than the short chats; for the last 15 minutes one machine ran at a lower clock.
 
 The table is from a test build that still read a prompt's experts in four passes, and that long read was a slow one: another of the same length took 431 s. With the experts in one pass, as on the engine this recipe locks, it took 344 s.
 
