@@ -78,7 +78,7 @@ curl http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/jso
   -d '{"model": "GLM-5.4-TFQ6-3.2bpw-A8", "messages": [{"role": "user", "content": "3 つの言葉で挨拶してください。"}], "max_tokens": 200}'
 ```
 
-モデルの名前が違う時は、`GET /v1/models` で分かります。API は OpenAI と同じ形です。待ち受けるのは rank 0 の中だけです。ほかの機械から使う時は、SSH のトンネルを使うか、`HOST` と `API_KEY_FILE` を一緒に決めてください。
+モデルの名前が違う時は、`GET /v1/models` で分かります。API は OpenAI と同じ形です。待ち受けるのは rank 0 の中だけです。ほかの機械から使う時は、SSH のトンネルを使うか、設定ファイルで次の 2 行を決めてください。`HOST` は、ほかの機械から届く rank 0 の住所です。`API_KEY_FILE` は、自分で決めた鍵を書いたファイルの、rank 0 での置き場所です（`chmod 600`）。リクエストには `Authorization: Bearer` に続けてその鍵を付けます。通信は暗号化しない HTTP なので、信頼できる網か、VPN の住所にしてください。
 
 GLM-5.4 は、答える前に必ず考えます。考える量は、要求の `"reasoning_effort"` に `low`・`high`・`max` のどれかを書いて決めます。書かない要求は、このレシピでは `high` です（設定の `REASONING_EFFORT`）。モデルそのものの既定は `max` です。考えた分も返事の長さに入ります。`max_tokens` を書かない要求は 32,768 トークンまでです（`MAX_TOKENS`）。小さくしすぎると、答えが始まる前に返事が終わる事があります。
 

@@ -35,6 +35,10 @@ key=${TF_RANK_SECRET_FILE:-$here/state/rank.key}
 grep -q SUBNET_AWARE "$nccl" || refuse "$nccl is older than NCCL 2.30.7, which three machines in a ring need"
 [ -f "$key" ] || refuse "no key at $key: SETUP.md, 'The key'"
 [ -z "$(find -L "$key" -maxdepth 0 -perm /077)" ] || refuse "other users can read $key: chmod 600 it"
+if [ "$rank" = 0 ] && [ -n "${API_KEY_FILE-}" ]; then   # the engine looks at it only after the load
+  [ -f "$API_KEY_FILE" ] || refuse "no API key at $API_KEY_FILE"
+  [ -z "$(find -L "$API_KEY_FILE" -maxdepth 0 -perm /077)" ] || refuse "other users can read $API_KEY_FILE: chmod 600 it"
+fi
 [ -f "$CHECKPOINT/config.json" ] || refuse "no checkpoint at $CHECKPOINT"
 shards=("$CHECKPOINT"/moe_L*.tffp6)
 [ ${#shards[@]} = 76 ] || refuse "$CHECKPOINT holds ${#shards[@]} expert files, not 76: finish the download"

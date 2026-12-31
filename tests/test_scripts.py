@@ -20,9 +20,10 @@ if os.path.exists("refuse"):
 class H(http.server.BaseHTTPRequestHandler):
     def log_message(self, *x): pass
     def do_GET(self):
-        self.send_response(200); self.send_header("Content-Length", "2"); self.end_headers(); self.wfile.write(b"{}")
+        self.send_response(401 if "--api-key-file" in a and self.path != "/health" else 200)
+        self.send_header("Content-Length", "2"); self.end_headers(); self.wfile.write(b"{}")
 if a[a.index("--rank") + 1] == "0":
-    http.server.HTTPServer(("127.0.0.1", int(a[a.index("--port") + 1])), H).serve_forever()
+    http.server.HTTPServer((a[a.index("--host") + 1], int(a[a.index("--port") + 1])), H).serve_forever()
 time.sleep(600)
 """
 
@@ -177,6 +178,21 @@ class Scripts(unittest.TestCase):
         r = self.cluster("stop")
         self.assertEqual((r.returncode, r.stdout.count(": stopped\n")), (0, 3), r.stdout + r.stderr)
         self.assertEqual(self.cluster("status").returncode, 1)
+
+    def test_beyond_loopback_with_a_key(self):
+        for h in ("h0", "h1", "h2"):
+            self.edit("PORT=", f"HOST=127.0.0.2\nAPI_KEY_FILE={self.dir}/h0/api.key\nPORT=", h)
+        self.env["HOST"] = "some-shells-export-this"
+        key = self.dir / "h0" / "api.key"
+        self.assertIn("no API key at", self.serve("0", "state/site.env").stderr)
+        key.write_text("k\n")
+        key.chmod(0o644)
+        self.assertIn("other users can read", self.serve("0", "state/site.env").stderr)
+        key.chmod(0o600)
+        r = self.cluster("start")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(f"http://127.0.0.2:{self.port}/v1 on h0", r.stdout)
+        self.assertIn("rank 0 answers", self.cluster("status").stdout)
 
     def test_a_rank_that_dies_ends_the_start(self):
         (self.repo("h2") / "refuse").touch()

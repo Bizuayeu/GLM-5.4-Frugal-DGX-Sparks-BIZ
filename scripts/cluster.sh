@@ -8,6 +8,7 @@
 set -euo pipefail
 [ $# = 2 ] || { echo "usage: cluster.sh SITE_ENV check | start | status | stop" >&2; exit 2; }
 [ -f "$1" ] || { echo "cluster.sh: no site file $1: copy examples/site.env and edit it" >&2; exit 2; }
+unset HOST   # some shells export one of their own
 # shellcheck source=/dev/null
 . "$1"
 : "${HOSTS:?the site file must set HOSTS}" "${CHECKOUT:?the site file must set CHECKOUT}"
@@ -17,8 +18,9 @@ SSH=${SSH:-ssh -o BatchMode=yes -o ConnectTimeout=20}
 NEED_GIB=${NEED_GIB:-$((115 - (1048576 - ${CONTEXT:-1048576}) / 104410))}   # available before a start: 115 with a million tokens of cache, 1 less for each 104,410 tokens (10,284 bytes each)
 on() { $SSH "${H[$1]}" "cd $CHECKOUT && $2" < /dev/null; }
 ranks() { on "$1" "pgrep -cf '[s]cripts/serve.sh $1 state/site.env' || true"; }   # this recipe's own, no other engine
-url="http://127.0.0.1:${PORT:-8080}/v1/models"
-answers() { on 0 "curl -sf -m 5 -o /dev/null $url" 2> /dev/null; }
+[ "${HOST:=127.0.0.1}" != 0.0.0.0 ] || HOST=127.0.0.1
+url="http://$HOST:${PORT:-8080}"
+answers() { on 0 "curl -sf -m 5 -o /dev/null $url/health" 2> /dev/null; }   # the one page that asks for no key
 
 # What must be the same on all three: small files by content, the weights by name and size. It expands there, not here
 # shellcheck disable=SC2016
@@ -62,7 +64,7 @@ start)
       fi
     done
     if answers; then
-      echo "ready after $(($(date +%s) - began)) s: ${url%/models} on ${H[0]}"
+      echo "ready after $(($(date +%s) - began)) s: $url/v1 on ${H[0]}"
       exit 0
     fi
   done
