@@ -37,7 +37,7 @@ On one machine:
 bash scripts/build.sh
 ```
 
-It fetches Zig, NCCL 2.30.7 and the engine at the commit [`config/lock.json`](config/lock.json) names, checks the first two against their checksums, and leaves `state/engine/`. Most of the time, about a quarter of an hour for us, goes into the GPU kernels. Copy that folder to the other two, so that all three run the same bytes:
+It fetches Zig, NCCL 2.30.7 and the engine at the commit [`config/lock.json`](config/lock.json) names, checks the first two against their checksums, and leaves `state/engine/`. Most of the time, 11 to 15 minutes for us, goes into the GPU kernels. The compiler prints warnings on the way; the ones that say `division by zero` in `mla.cuh` are about a loop that never runs. The build is done when it prints three checksums. Copy that folder to the other two, so that all three run the same bytes:
 
 ```bash
 rsync -a state/engine/ spark-1:GLM-5.4-Frugal-DGX-Sparks-BIZ/state/engine/     # and spark-2
