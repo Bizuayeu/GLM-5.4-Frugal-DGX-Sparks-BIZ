@@ -37,7 +37,7 @@ hf download Inferact/GLM-5.4-DFlash2 --revision 395bae955efe3bb37d8ad810dc7c2faf
 bash scripts/build.sh
 ```
 
-Zig と NCCL 2.30.7 と、[`config/lock.json`](config/lock.json) に書いた版のエンジンを取り、`state/engine/` に置きます。Zig と NCCL は、チェックサムを照らします。ほとんどは GPU の kernel を組む時間で、手元では 11〜15 分です。途中でコンパイラの警告が出ます。`mla.cuh` の `division by zero` は、一度も回らない繰り返しについての物なので、気にしなくて大丈夫です。最後にチェックサムが 3 行出れば、できています。できたフォルダを、ほかの 2 台へ写してください。3 台が同じ byte を動かすためです。
+Zig と NCCL 2.30.7 と、[`config/lock.json`](config/lock.json) に書いた版のエンジンを取り、`state/engine/` に置きます。Zig と NCCL は、チェックサムを照らします。ほとんどは GPU の kernel を組む時間で、手元では 11〜15 分です。途中でコンパイラの警告がいくつか出ます。最後にチェックサムが 3 行出れば、できています。できたフォルダを、ほかの 2 台へ写してください。3 台が同じ byte を動かすためです。
 
 ```bash
 rsync -a state/engine/ spark-1:GLM-5.4-Frugal-DGX-Sparks-BIZ/state/engine/     # spark-2 にも
