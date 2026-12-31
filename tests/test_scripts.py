@@ -232,7 +232,7 @@ for p in filter(str.isdigit, os.listdir("/proc")):
     except OSError: pass
 if "{tool}" == "pkill":
     for p in hits: os.kill(p, signal.SIGTERM)
-elif "-cf" in args: print(len(hits))
+elif "-of" in args and hits: print(min(hits))
 sys.exit(0 if hits else 1)
 """
 

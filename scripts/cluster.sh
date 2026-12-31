@@ -17,7 +17,7 @@ read -r -a H <<< "$HOSTS"
 SSH=${SSH:-ssh -o BatchMode=yes -o ConnectTimeout=20}
 NEED_GIB=${NEED_GIB:-$((115 - (1048576 - ${CONTEXT:-1048576}) / 104410))}   # available before a start: 115 with a million tokens of cache, 1 less for each 104,410 tokens (10,284 bytes each)
 on() { $SSH "${H[$1]}" "cd $CHECKOUT && $2" < /dev/null; }
-ranks() { on "$1" "pgrep -cf '[s]cripts/serve.sh $1 state/site.env' || true"; }   # this recipe's own, no other engine
+ranks() { on "$1" "pgrep -of '[s]cripts/serve.sh $1 state/site.env' | wc -l"; }   # 1 or 0: this recipe's own, no other engine, and not serve.sh's children
 [ "${HOST:=127.0.0.1}" != 0.0.0.0 ] || HOST=127.0.0.1
 url="http://$HOST:${PORT:-8080}"
 answers() { on 0 "curl -sf -m 5 -o /dev/null $url/health" 2> /dev/null; }   # the one page that asks for no key
