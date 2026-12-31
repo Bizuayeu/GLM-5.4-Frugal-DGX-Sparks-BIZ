@@ -21,7 +21,7 @@ All figures are from three GB10s joined in a ring, one conversation at a time, g
 ³ One run: 1,000,008 tokens in 5,187 s. The same text took the engine before this one 7,030 s and an earlier build 8,422 s. One machine ran at 2,000 MHz instead of 2,200 from the fourth minute on, as one had from the sixth in that run.
 
 - **Reading is the long part.** 4,246 tokens take 16 seconds, 85,000 five and a half minutes, a million just under an hour and a half. The next message in the same conversation reads only what is new, [below](#the-next-message).
-- **Longer prompts read more slowly.** On an earlier build, somewhat under half of the time for a million tokens grew with the square of the length, by a fit to four lengths.
+- **Longer prompts read more slowly.** Part of the time grows with the square of the length: of the 86 minutes for a million tokens about 25, where the engine before this one had 56 of 117. That is worked out from the times at 85,199 and 1,000,008 tokens.
 - **Drafts help most where the text is predictable.** By kind of chat, a round kept from 5.4 tokens (worked arithmetic) down to 2.5 (everyday advice), with DFlash 2 at 4 bits.
 
 ### At `high`, and with SparkDash
