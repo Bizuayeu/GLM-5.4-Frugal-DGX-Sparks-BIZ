@@ -47,7 +47,7 @@ The answers were compared, row by row, with a plain program that runs the BF16 r
 - The 4.5-bit cache is part of this recipe's design, and the weights are meant to run with it. With it, the answers are about as close to the original model as with a BF16 cache: a KL of 0.0447 and 0.0477 over four short texts. Text by text it varies: the Japanese one is a little further away with the 4.5-bit cache (0.0422 against 0.0389). Most of the distance comes from one English text that the model seems to know by heart.
 - On long texts, 16,000 tokens each, the answers with the two caches lie a KL of 0.0097 apart.
 - It finds all 12 facts hidden in a million tokens, and says "none" for the two that are not there.
-- Asked to combine three facts from far apart, it gets 11 or 12 of 16 at a million tokens (two builds, one run each; a difference of one is within the spread) and 15 or 16 at 100,000. A BF16 cache falls off in the same way, as far as it fits.
+- Asked to combine three facts from far apart, it gets 11 or 12 of 16 at a million tokens (two builds; a difference of one is within the spread) and 15 or 16 at 100,000. A BF16 cache falls off in the same way, as far as it fits.
 - Coding and reasoning benchmarks have not been run.
 
 ## Where the engine stands
