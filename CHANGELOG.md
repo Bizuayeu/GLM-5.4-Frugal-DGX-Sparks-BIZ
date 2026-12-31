@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- A prompt of a million tokens was read to the end with this recipe's engine and settings: 1 h 57 min, with 3.84 GiB free at the least. The next message's first word came after 17 seconds. The speed, memory and validation pages have the figures, among them 11 of 16 on the combining questions, where an earlier build got 12.
+
 ## 0.1.1
 
 - The engine is one commit newer, and its build no longer warns of a division by zero. The code it compiles to for the GPU is the same, function for function, so the numbers in `docs/` stand as they were measured.

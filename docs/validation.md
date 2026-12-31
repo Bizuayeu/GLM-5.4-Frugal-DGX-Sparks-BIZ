@@ -61,7 +61,7 @@ Drafting may only change the speed. With DFlash2 at 4 bits, eight short chats of
 
 ## Going on with a conversation
 
-Keeping a conversation may only change the wait. Ten messages that went on from the kept cache gave the same text as the same request read from the start: eight on a test build with the same change, two on the engine this recipe locks. The longest had 85,333 tokens, and three of the ten used drafts. None was near a million tokens.
+Keeping a conversation may only change the wait. Ten messages that went on from the kept cache gave the same text as the same request read from the start: eight on a test build with the same change, two on the engine this recipe locks. The longest had 85,333 tokens, and three of the ten used drafts. At a million tokens this has not been compared: two follow-up questions were answered from the kept cache, but not also from the start.
 
 ## A million tokens
 
@@ -83,13 +83,16 @@ The notes stand out from the text around them, so this is an easy test. The keys
 | About 1,000 (two prompts) | 16, 16 | 16, 16 | 16, 16 |
 | 100,000 (two) | 15, 15 | 16, 15 | 16, 15 |
 | 300,000 (two) | 4, 13 | 11, 14 | 2, not run |
-| 1,000,000 (one) | does not fit | 12¹ | 10 |
+| 1,000,000 (one) | does not fit | 12¹, 11² | 10 |
 
-¹ With the int8 keys this recipe uses. The other 4.5-bit and 6.0-bit runs had E4M3 keys.
+¹ With the int8 keys this recipe uses. The other 4.5-bit and 6.0-bit runs had E4M3 keys.<br>
+² On the engine and settings of this recipe, with drafts. Three things differ from the run with 12: the build, `o_proj` (TFQ v6 at 6.0 bits here, MXFP8 there), and the way of asking (as a chat, which adds eight tokens). With 16 questions, a difference of one is within the spread to expect. Against the run with 12, one wrong answer turned right and two right ones wrong: a name left out of the list, and a wrong number for the right person and building.
 
 - **Answers get worse between 100,000 and 300,000 tokens**, with a BF16 cache too. Finer rows do not bring them back. Nothing here says that the 4.5-bit cache is the cause.
 - **A low score need not mean that the facts were not found.** On the first 300,000-token prompt, the 6.0-bit run collected the people, the buildings and the numbers in its reasoning, then answered "none" to 15 of 16. The BF16 run answered "none" to nine.
-- **Three of the four misses at a million tokens** are questions with a missing note, answered from another note with a similar name.
+- **Asked one question at a time** from the same kept million tokens, it got 9 of 16 as scored, and a tenth was right but for a word in front. Three questions it had answered in the list went wrong, two it had missed went right. So the way of asking alone moves the score by a question or two.
+- **11 against 12 does not rank the two builds.** At seven right in ten, chance alone moves 16 questions by about 1.8 (one standard deviation). Whether the build has a part in it is open: the same input on both has not been compared yet.
+- **Three of the four misses in the run with 12** are questions with a missing note, answered from another note with a similar name.
 - One greedy run each. Do not rank the caches by this table.
 
 **With drafts.** The same million-token prompt gave the same text, letter for letter, at 20.8 tok/s instead of 8.0. The answer is a list in a fixed form, and 91% of the drafts landed. Ordinary chat lands about 80%, so expect less.
@@ -104,7 +107,7 @@ python validate/long_prompt.py build chains 100000 1 --tokenizer ~/models/GLM-5.
 python validate/long_prompt.py ask http://127.0.0.1:8080 /tmp/chains.json -o /tmp/answer.json
 ```
 
-A seed fixes the notes, the questions and the answers. The text around them comes from the folder you name, ours from TensorFold's sources of 27 December, so your prompt is not ours token for token. Start with 30,000 tokens; a million take two hours and twenty minutes.
+A seed fixes the notes, the questions and the answers. The text around them comes from the folder you name, ours from TensorFold's sources of 27 December, so your prompt is not ours token for token. Start with 30,000 tokens; a million take about two hours.
 
 ## What was not checked
 

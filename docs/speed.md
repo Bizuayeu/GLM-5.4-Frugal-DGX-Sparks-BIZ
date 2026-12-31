@@ -11,13 +11,15 @@ All figures are from three GB10s joined in a ring, one conversation at a time, g
 | Short prompts | | 10.2 tok/s | about 18 tok/s in chat¹ |
 | After 32,000 tokens | 207 tok/s | 9.0 | depends on the text |
 | After 128,000 tokens² | 192 | 8.7 | depends on the text |
-| After 1,000,000 tokens | 116 to 119 | 8.0 | 20.8 on an answer in list form |
+| After 1,000,000 tokens | 116 to 119; **142** on this recipe's engine³ | 8.0 | 20.8 and 22.6 on answers in list form |
 
 ¹ Eight chats of 384 tokens each, all tokens over all seconds, the wait for the first token included: 17.9 in both launches with this recipe's settings, from 15.8 (everyday advice) to 24.3 (worked arithmetic). One machine lowered its clock during the last two chats of the second launch. An undivided BF16 cache gave 20.3, but it leaves no room for a long context.
 
-² One machine lowered its clock during this run. The rows for 32,000 and 128,000 tokens were measured with room for 135,168 tokens and E4M3 keys; with room for a million, 32,000 tokens gave 204 and 8.85 tok/s. All prompt speeds in this table are from before a prompt's experts ran in one pass ([below](#what-helped)); the engine this recipe locks reads faster.
+² One machine lowered its clock during this run. The rows for 32,000 and 128,000 tokens were measured with room for 135,168 tokens and E4M3 keys; with room for a million, 32,000 tokens gave 204 and 8.85 tok/s. All prompt speeds in this table but the 142 are from before a prompt's experts ran in one pass ([below](#what-helped)); the engine this recipe locks reads faster.
 
-- **Reading is the long part.** 32,000 tokens take about two and a half minutes, 100,000 about eight and a half, a million two hours and twenty minutes. The next message in the same conversation reads only what is new, [below](#the-next-message).
+³ One run: 1,000,008 tokens in 7,030 s, where the same text took an earlier build 8,422 s. One machine ran at 2,000 MHz instead of 2,200 from the sixth minute on.
+
+- **Reading is the long part.** 32,000 tokens take about two and a half minutes, 100,000 about eight and a half, a million just under two hours. The next message in the same conversation reads only what is new, [below](#the-next-message).
 - **Longer prompts read more slowly.** Of the time for a million tokens, somewhat under half grows with the square of the length. That comes from a fit to four lengths.
 - **Drafts help most where the text is predictable.** By kind of chat, a round kept from 5.4 tokens (worked arithmetic) down to 2.5 (everyday advice), with DFlash 2 at 4 bits.
 
@@ -30,7 +32,9 @@ The engine keeps the last conversation in place (`PROMPT_CACHE_GIB=0.5`). From t
 | 8,473 tokens | 52.2 s | 12.7 s |
 | 85,333 tokens | 487.5 s | 18.3 s |
 
-This was a test build that still read a prompt's experts in four passes, and that long read was a slow one: another of the same length took 431 s. With the experts in one pass, as on the engine this recipe locks, it took 344 s.
+At a million tokens, on this recipe's engine, the first word of the next reply came after 17.4 s, and again after 17.2 s for the message after that. Reading from the start had taken 1 h 57 min.
+
+The table is from a test build that still read a prompt's experts in four passes, and that long read was a slow one: another of the same length took 431 s. With the experts in one pass, as on the engine this recipe locks, it took 344 s.
 
 - **It goes on from a multiple of 2,048 tokens,** so up to 2,047 old tokens are read again with the new ones. A conversation shorter than that is read whole.
 - **One conversation is kept.** After another one, a short conversation came back from a small copy, once. Expect a long one to be read from the start.

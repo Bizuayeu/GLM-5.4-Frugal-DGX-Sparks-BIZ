@@ -84,12 +84,14 @@ class Grade(unittest.TestCase):
             got = lp.grade(d["text"], want)
             self.assertEqual((sum(got[x] == len(want[x]) for x in want), len(want)), (d["right"], d["questions"]), path.name)
             table[path.stem] = d
-        self.assertEqual(len(table), 26)
+        self.assertEqual(len(table), 27)
         self.assertEqual(table["chains-1000000-1-int8"]["text"], table["chains-1000000-1-int8-drafts"]["text"])
         page = (ROOT / "docs" / "validation.md").read_text(encoding="utf-8")
         for size, label in ((100_000, "100,000 (two)"), (300_000, "300,000 (two)")):
             bf16, tfq6 = ([table[f"chains-{size}-{s}-{c}"]["right"] for s in (1, 2)] for c in ("bf16", "tfq6"))
             self.assertIn(f"| {label} | {bf16[0]}, {bf16[1]} | {tfq6[0]}, {tfq6[1]} |", page)
+        int8, recipe, six = (table[f"chains-1000000-1-{c}"]["right"] for c in ("int8", "recipe", "six"))
+        self.assertIn(f"| does not fit | {int8}¹, {recipe}² | {six} |", page)
 
 
 class Ask(unittest.TestCase):
