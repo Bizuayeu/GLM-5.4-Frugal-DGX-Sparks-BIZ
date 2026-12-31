@@ -44,11 +44,11 @@ After 32,000 tokens, without drafts, on the same build and settings. For this co
 | FP4 rows, divided | 234 and 233 | 9.5 |
 | **TFQ v6 rows at 4.5 bits, divided (used)** | 207 and 207 | 9.0 |
 
-Dividing costs about 12% of the decode speed, or 12 ms a token, and the finer rows another 5%, with 11% of the prompt speed. With room for a million tokens instead, the last row gave 204 and 8.85. The small exchanges need RDMA (`TF_ROCE=1`): over the default path, an earlier build lost 34 ms a token to the division.
+Dividing costs about 12% of the decode speed, or 12 ms a token, and the finer rows another 5%, with 11% of the prompt speed. With room for a million tokens instead, the last row gave 204 and 8.85. All of this is from before a prompt's rows went over RDMA ([speed](speed.md#what-helped)), so the prompt columns are too low for the engine this recipe locks. The small exchanges need RDMA (`TF_ROCE=1`): over the default path, an earlier build lost 34 ms a token to the division.
 
 ## Limits
 
 - **One conversation at a time.** The divided cache serves `--parallel 1` and keeps the last conversation, so that its next message [reads only what is new](speed.md#the-next-message). For several people, or for going back and forth between conversations, use four machines.
-- **Only on a development branch.** Whether TensorFold will take a cache of this form is [an open question](https://github.com/ashhart/TensorFold/issues/12334).
+- **4.5 bits only on a development branch.** Dividing the rows over three machines is in TensorFold's `main` ([#12434](https://github.com/ashhart/TensorFold/pull/12434)). Whether it will take them at 4.5 bits is [an open question](https://github.com/ashhart/TensorFold/issues/12334).
 
 The layout follows patches by MiaAI-Lab for GLM-5.3 on three DGX Sparks ([0112](https://github.com/MiaAI-Lab/GLM-5.3-EXL3-3x-DGX-Sparks-TensorFold/blob/eb6414b488c3bc58605cad3dc96391c7584d6bec/patches/0112-glm-full-cp-caches.patch), [0113](https://github.com/MiaAI-Lab/GLM-5.3-EXL3-3x-DGX-Sparks-TensorFold/blob/eb6414b488c3bc58605cad3dc96391c7584d6bec/patches/0113-glm-full-context-parallel.patch), [0115](https://github.com/MiaAI-Lab/GLM-5.3-EXL3-3x-DGX-Sparks-TensorFold/blob/eb6414b488c3bc58605cad3dc96391c7584d6bec/patches/0115-glm-full-kv-fp4.patch), [0133](https://github.com/MiaAI-Lab/GLM-5.3-EXL3-3x-DGX-Sparks-TensorFold/blob/eb6414b488c3bc58605cad3dc96391c7584d6bec/patches/0133-glm-full-kv-fp4x.patch)). Those are for a Python engine; here the design and the arithmetic were written again in Zig and CUDA.

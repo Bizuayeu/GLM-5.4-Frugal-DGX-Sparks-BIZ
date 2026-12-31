@@ -44,11 +44,11 @@ BF16 の索引のキーは、この形では分けられません。照らす計
 | FP4 の行、3 台で分ける | 234・233 | 9.5 |
 | **TFQ v6 の 4.5 bit の行、3 台で分ける（採用）** | 207・207 | 9.0 |
 
-分けると、生成が約 12%（1 トークンで 12 ms）遅くなります。TFQ v6 の行にすると、生成がさらに 5%、読み込みが 11% 遅くなります。100 万トークンの枠では、いちばん下の行が 204 と 8.85 でした。台の間の小さな通信には RDMA（`TF_ROCE=1`）が要ります。既定の道で送っていた前のビルドでは、分けたことで 1 トークンに 34 ms 増えていました。
+分けると、生成が約 12%（1 トークンで 12 ms）遅くなります。TFQ v6 の行にすると、生成がさらに 5%、読み込みが 11% 遅くなります。100 万トークンの枠では、いちばん下の行が 204 と 8.85 でした。どれも、prompt の KV の行を RDMA で送る形（[速さ](speed.ja.md#効いた物)）になる前の値です。このレシピが固定するエンジンは、読み込みがもっと速くなっています。台の間の小さな通信には RDMA（`TF_ROCE=1`）が要ります。既定の道で送っていた前のビルドでは、分けたことで 1 トークンに 34 ms 増えていました。
 
 ## 限り
 
 - **会話は 1 本ずつです。** 分けた KV が受けるのは `--parallel 1` だけです。最後の会話は残るので、その次の発言では[新しい分だけを読みます](speed.ja.md#次の発言)。数人で使う時や、会話を行き来する時は、4 台で動かしてください。
-- **開発版だけの機能です。** この形の KV を TensorFold が受け入れるかは、[まだ決まっていません](https://github.com/ashhart/TensorFold/issues/12334)。
+- **4.5 bit は、開発版だけの機能です。** 行を 3 台で分ける所は、TensorFold の `main` に入りました（[#12434](https://github.com/ashhart/TensorFold/pull/12434)）。4.5 bit の行を受け入れるかは、[まだ決まっていません](https://github.com/ashhart/TensorFold/issues/12334)。
 
 置き方の手本は、MiaAI-Lab が GLM-5.3 を DGX Spark 3 台で動かした時のパッチです（[0112](https://github.com/MiaAI-Lab/GLM-5.3-EXL3-3x-DGX-Sparks-TensorFold/blob/eb6414b488c3bc58605cad3dc96391c7584d6bec/patches/0112-glm-full-cp-caches.patch)、[0113](https://github.com/MiaAI-Lab/GLM-5.3-EXL3-3x-DGX-Sparks-TensorFold/blob/eb6414b488c3bc58605cad3dc96391c7584d6bec/patches/0113-glm-full-context-parallel.patch)、[0115](https://github.com/MiaAI-Lab/GLM-5.3-EXL3-3x-DGX-Sparks-TensorFold/blob/eb6414b488c3bc58605cad3dc96391c7584d6bec/patches/0115-glm-full-kv-fp4.patch)、[0133](https://github.com/MiaAI-Lab/GLM-5.3-EXL3-3x-DGX-Sparks-TensorFold/blob/eb6414b488c3bc58605cad3dc96391c7584d6bec/patches/0133-glm-full-kv-fp4x.patch)）。向こうは Python のエンジン用なので、設計と数式を Zig と CUDA で書き直しました。

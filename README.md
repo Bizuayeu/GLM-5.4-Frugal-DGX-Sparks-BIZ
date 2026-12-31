@@ -9,7 +9,7 @@ GLM-5.4 has 754 billion weights. This recipe runs it on three GB10 systems (DGX 
 | Machines | three GB10s, their QSFP ports joined in a ring |
 | Weights | [GLM-5.4-TFQ6-3.2bpw-A8](https://huggingface.co/Bizuayeu/GLM-5.4-TFQ6-3.2bpw-A8), 303 GiB |
 | Context | 1,048,576 tokens, one conversation at a time |
-| Reading | 1,000,000 tokens in 1 h 57 min; 32,000 in two and a half minutes, before the last speed-up |
+| Reading | 1,000,000 tokens in 1 h 26 min; 85,000 in five and a half minutes |
 | Decode | 10 tok/s without drafts, 17 to 18 in chat with them |
 | Distance from the original model | KL 0.0447 over four short texts; 0.0477 with a BF16 cache |
 
@@ -17,7 +17,7 @@ GLM-5.4 has 754 billion weights. This recipe runs it on three GB10 systems (DGX 
 
 **One person with long material:** a code base, a set of contracts, a year of minutes, asked about in one long conversation. That is what the three machines are set up for.
 
-**Not for several people, and not for going back and forth between conversations.** The cache is divided over the machines and holds one conversation. The next message in it reads only what is new: at 85,000 tokens the reply was there in 18 seconds, where reading from the start takes about six minutes; at a million tokens its first word came after 17 seconds. A long conversation you come back to after another one is read from its beginning again. Four machines are the way to serve more people; that recipe does not exist yet.
+**Not for several people, and not for going back and forth between conversations.** The cache is divided over the machines and holds one conversation. The next message in it reads only what is new: at 85,000 tokens the reply was there in 18 seconds, where reading from the start takes five and a half minutes; at a million tokens its first word came after 11 seconds. A long conversation you come back to after another one is read from its beginning again. Four machines are the way to serve more people; that recipe does not exist yet.
 
 **Text only.** Images and video are not served.
 
@@ -47,7 +47,7 @@ The answers were compared, row by row, with a plain program that runs the BF16 r
 - The 4.5-bit cache is part of this recipe's design, and the weights are meant to run with it. With it, the answers are about as close to the original model as with a BF16 cache: a KL of 0.0447 and 0.0477 over four short texts. Text by text it varies: the Japanese one is a little further away with the 4.5-bit cache (0.0422 against 0.0389). Most of the distance comes from one English text that the model seems to know by heart.
 - On long texts, 16,000 tokens each, the answers with the two caches lie a KL of 0.0097 apart.
 - It finds all 12 facts hidden in a million tokens, and says "none" for the two that are not there.
-- Asked to combine three facts from far apart, it gets 11 or 12 of 16 at a million tokens (two builds; a difference of one is within the spread) and 15 or 16 at 100,000. A BF16 cache falls off in the same way, as far as it fits.
+- Asked to combine three facts from far apart, it gets 11 or 12 of 16 at a million tokens (11 on this recipe's engine, 12 on an earlier build; a difference of one is within the spread) and 15 or 16 at 100,000. A BF16 cache falls off in the same way, as far as it fits.
 - Coding and reasoning benchmarks have not been run.
 
 ## Where the engine stands
@@ -60,8 +60,10 @@ The engine is a [development branch](https://github.com/Bizuayeu/TensorFold/tree
 | `o_proj` in TFQ v6 | in `main` ([#12376](https://github.com/ashhart/TensorFold/pull/12376)) |
 | GLM-5.4's loop | in `main` ([#12422](https://github.com/ashhart/TensorFold/pull/12422), by @ajensenwaud) |
 | Serving GLM-5.4 | [#12724](https://github.com/ashhart/TensorFold/pull/12724), by @ajensenwaud |
-| The cache divided over three machines | [#12434](https://github.com/ashhart/TensorFold/pull/12434) |
+| The cache divided over three machines | in `main` ([#12434](https://github.com/ashhart/TensorFold/pull/12434)) |
 | The cache at 4.5 bits | [#12453](https://github.com/ashhart/TensorFold/pull/12453); whether TensorFold takes it is [open](https://github.com/ashhart/TensorFold/issues/12334) |
+| Reading the experts' files on several threads | [#12799](https://github.com/ashhart/TensorFold/pull/12799) |
+| Sending a prompt's cache rows over RDMA | on this branch only |
 
 ## Pages
 

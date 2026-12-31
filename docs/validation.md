@@ -31,7 +31,7 @@ The English text is the weak spot. The model seems to know it by heart (NLL 0.25
 
 ## The cache
 
-The 4.5-bit cache is part of this recipe's design, so what counts is the distance from the original model. The four short texts above, against the reference, on the same build with nothing but the cache changed. That was a test build, half a day older than the engine this recipe locks. Both compute the cache the same way. They differ in what a NaN or an infinity does, and in running a prompt's experts in one pass instead of four, which gives [the same results](speed.md#what-helped).
+The 4.5-bit cache is part of this recipe's design, so what counts is the distance from the original model. The four short texts above, against the reference, on the same build with nothing but the cache changed. That was a test build of 30 December. The engine this recipe locks computes the cache the same way. It differs in what a NaN or an infinity does, in running a prompt's experts in one pass instead of four, and in how rows and weights travel. The last two changed no letter of the answers they were tried on ([speed](speed.md#what-helped)).
 
 | Text | 4.5 bits (used) | BF16 | Difference |
 |---|---|---|---|
@@ -61,7 +61,7 @@ Drafting may only change the speed. With DFlash2 at 4 bits, eight short chats of
 
 ## Going on with a conversation
 
-Keeping a conversation may only change the wait. Ten messages that went on from the kept cache gave the same text as the same request read from the start: eight on a test build with the same change, two on the engine this recipe locks. The longest had 85,333 tokens, and three of the ten used drafts. At a million tokens this has not been compared: two follow-up questions were answered from the kept cache, but not also from the start.
+Keeping a conversation may only change the wait. Ten messages that went on from the kept cache gave the same text as the same request read from the start: eight on a test build with the same change, two on the engine before this one. The longest had 85,333 tokens, and three of the ten used drafts. At a million tokens this has not been compared: two follow-up questions were answered from the kept cache, but not also from the start.
 
 ## A million tokens
 
@@ -86,7 +86,7 @@ The notes stand out from the text around them, so this is an easy test. The keys
 | 1,000,000 (one) | does not fit | 12¹, 11² | 10 |
 
 ¹ With the int8 keys this recipe uses. The other 4.5-bit and 6.0-bit runs had E4M3 keys.<br>
-² On the engine and settings of this recipe, with drafts. Three things differ from the run with 12: the build, `o_proj` (TFQ v6 at 6.0 bits here, MXFP8 there), and the way of asking (as a chat, which adds eight tokens). With 16 questions, a difference of one is within the spread to expect. Against the run with 12, one wrong answer turned right and two right ones wrong: a name left out of the list, and a wrong number for the right person and building.
+² On the engine and settings of this recipe, with drafts. Three things differ from the run with 12: the build, `o_proj` (TFQ v6 at 6.0 bits here, MXFP8 there), and the way of asking (as a chat, which adds eight tokens). With 16 questions, a difference of one is within the spread to expect. Against the run with 12, one wrong answer turned right and two right ones wrong: a name left out of the list, and a wrong number for the right person and building. The engine before this one and this version's gave the same answer, letter for letter.
 
 - **Answers get worse between 100,000 and 300,000 tokens**, with a BF16 cache too. Finer rows do not bring them back. Nothing here says that the 4.5-bit cache is the cause.
 - **A low score need not mean that the facts were not found.** On the first 300,000-token prompt, the 6.0-bit run collected the people, the buildings and the numbers in its reasoning, then answered "none" to 15 of 16. The BF16 run answered "none" to nine.
@@ -107,7 +107,7 @@ python validate/long_prompt.py build chains 100000 1 --tokenizer ~/models/GLM-5.
 python validate/long_prompt.py ask http://127.0.0.1:8080 /tmp/chains.json -o /tmp/answer.json
 ```
 
-A seed fixes the notes, the questions and the answers. The text around them comes from the folder you name, ours from TensorFold's sources of 27 December, so your prompt is not ours token for token. Start with 30,000 tokens; a million take about two hours.
+A seed fixes the notes, the questions and the answers. The text around them comes from the folder you name, ours from TensorFold's sources of 27 December, so your prompt is not ours token for token. Start with 30,000 tokens; a million take about an hour and a half.
 
 ## What was not checked
 

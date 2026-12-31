@@ -69,7 +69,7 @@ bash scripts/cluster.sh state/site.env check
 bash scripts/cluster.sh state/site.env start
 ```
 
-`check` compares the engine, the settings, the key and the weights on the three machines and looks for free memory. `start` checks the same, starts the three ranks and waits. The first start reads every weight for its checksum and took us about 13 minutes. Later ones take six to eight; one took 14, and we do not know why.
+`check` compares the engine, the settings, the key and the weights on the three machines and looks for free memory. `start` checks the same, starts the three ranks and waits. The very first start reads every weight for its checksum; with the engine before this one that took us about 13 minutes, and we have not timed it since. Later ones take about two minutes, or three after a change of engine.
 
 On rank 0:
 

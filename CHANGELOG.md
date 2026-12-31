@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.4
+
+- The engine is three commits newer. A prompt's cache rows go between the machines over RDMA in pieces, and the experts' files are read on several threads. A million tokens are read in 1 h 26 min instead of 1 h 57 min, the next message's first word comes after 11 seconds instead of 17, and a start takes about two minutes instead of six. The answers we compared, one of them after a million tokens, are the same to the letter.
+- `cluster.sh start` and `status` find a server that listens beyond loopback. With `HOST` and `API_KEY_FILE` set, as SETUP suggests, `start` waited half an hour and then failed although the server was up.
+- `cluster.sh status` no longer counts one rank as two now and then.
+- `serve.sh` refuses an API key file that is missing, or that other users can read, before the load instead of after it.
+- SETUP explains the two settings, and `validate/long_prompt.py ask` takes the key with `--key-file`.
+- Dividing the cache over three machines is now in TensorFold's `main`, and so is running a prompt's experts in one pass.
+
 ## 0.1.3
 
 - A request that names no `reasoning_effort` now gets `high`: a new setting, `REASONING_EFFORT` in `config/tp3.env`. Until now it got `max`, the model's own default. The eight chats on the speed page named none, so they ran at `max`; the page says so now. A third launch gave 17.0 tok/s at `max` and 16.4 at `high`, so the README says 17 to 18 where it said about 18.

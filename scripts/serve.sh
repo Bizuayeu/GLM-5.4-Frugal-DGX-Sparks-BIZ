@@ -55,7 +55,7 @@ if [ "${DRAFTS-1}" = 0 ]; then args+=(--no-drafts); elif [ -n "${DRAFTER-}" ]; t
 [ -z "${REASONING_EFFORT-}" ] || args+=(--reasoning-effort "$REASONING_EFFORT")
 [ -z "${API_KEY_FILE-}" ] || args+=(--api-key-file "$API_KEY_FILE")
 
-# The load reads 100 GiB through the page cache. In a scope of its own, those pages are given back early.
+# In a scope of its own, the pages that a load leaves in the page cache are given back early.
 scope=()
 [ -n "${NO_SCOPE-}" ] || scope=(systemd-run --user --scope --quiet --collect --unit="glm54-frugal-r$rank" -p MemoryHigh=16G -p MemoryMax=24G -p MemorySwapMax=0)
 available() { awk '/^MemAvailable/ { print int($2 / 1048576) }' "${MEMINFO:-/proc/meminfo}"; }
