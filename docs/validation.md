@@ -31,7 +31,7 @@ The English text is the weak spot. The model seems to know it by heart (NLL 0.25
 
 ## The cache
 
-The 4.5-bit cache is part of this recipe's design, so what counts is the distance from the original model. The four short texts above, against the reference, on the same build with nothing but the cache changed:
+The 4.5-bit cache is part of this recipe's design, so what counts is the distance from the original model. The four short texts above, against the reference, on the same build with nothing but the cache changed. That was a test build, half a day older than the engine this recipe locks. Both compute the cache the same way. They differ in what a NaN or an infinity does, and in running a prompt's experts in one pass instead of four, which gives [the same results](speed.md#what-helped).
 
 | Text | 4.5 bits (used) | BF16 | Difference |
 |---|---|---|---|
