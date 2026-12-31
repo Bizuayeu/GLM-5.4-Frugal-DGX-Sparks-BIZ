@@ -8,6 +8,7 @@
 set -euo pipefail
 [ $# = 2 ] || { echo "usage: cluster.sh SITE_ENV check | start | status | stop" >&2; exit 2; }
 [ -f "$1" ] || { echo "cluster.sh: no site file $1: copy examples/site.env and edit it" >&2; exit 2; }
+# shellcheck source=/dev/null
 . "$1"
 : "${HOSTS:?the site file must set HOSTS}" "${CHECKOUT:?the site file must set CHECKOUT}"
 read -r -a H <<< "$HOSTS"
@@ -19,9 +20,11 @@ ranks() { on "$1" "pgrep -cf '[s]cripts/serve.sh $1 state/site.env' || true"; } 
 url="http://127.0.0.1:${PORT:-8080}/v1/models"
 answers() { on 0 "curl -sf -m 5 -o /dev/null $url" 2> /dev/null; }
 
-# What must be the same on all three: small files by content, the weights by name and size
+# What must be the same on all three: small files by content, the weights by name and size. It expands there, not here
+# shellcheck disable=SC2016
 print_same='sha256sum state/engine/tensorfold-native state/engine/libnccl.so.2 state/rank.key state/site.env config/tp3.env scripts/serve.sh; . state/site.env; for d in "$CHECKPOINT" ${DRAFTER:+"$DRAFTER"}; do find -L "$d" -maxdepth 1 -type f ! -name "*.md" -printf "%f %s\n" | sort; done'
 check() {
+  # shellcheck disable=SC1007
   local r bad=0 got first= free apps
   for r in 0 1 2; do
     got=$(on "$r" "$print_same" 2>&1) || { echo "rank $r ${H[$r]}: $(tail -n 1 <<< "$got")"; bad=1; continue; }
@@ -73,6 +76,7 @@ status)
   if answers; then echo "rank 0 answers"; else echo "rank 0 does not answer"; exit 1; fi ;;
 stop)
   for r in 0 1 2; do
+    # shellcheck disable=SC2034
     for try in 1 2; do
       for _ in $(seq 1 $((r == 0 ? 1 : 10))); do [ "$(ranks "$r")" != 0 ] || break; sleep "${TICK:-1}"; done   # ranks 1 and 2 leave when rank 0 does
       [ "$(ranks "$r")" != 0 ] || break

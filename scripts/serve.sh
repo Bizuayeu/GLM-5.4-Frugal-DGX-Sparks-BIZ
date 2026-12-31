@@ -13,7 +13,9 @@ shift 2
 case $rank in 0 | 1 | 2) ;; *) refuse "RANK is 0, 1 or 2, not '$rank'" ;; esac
 [ -f "$site" ] || refuse "no site file $site: copy examples/site.env and edit it"
 set -a
+# shellcheck source=/dev/null
 . "$here/config/tp3.env"
+# shellcheck source=/dev/null
 . "$site"
 set +a
 
