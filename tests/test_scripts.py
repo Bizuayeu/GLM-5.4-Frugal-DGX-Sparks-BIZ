@@ -138,19 +138,26 @@ class Scripts(unittest.TestCase):
         p.send_signal(signal.SIGTERM)
         rest, _ = p.communicate(timeout=20)
         self.assertIn("rank 1 of 3, master 192.0.2.10, context 1048576", lines[0])
-        for part in ("--tp 3 --rank 1 --master 192.0.2.10 --master-port 29583", "--context 1048576 --parallel 1 --prompt-cache-gib 0.5", "--drafter-bits 4", "--max-tokens 99"):
+        for part in (
+            "--tp 3 --rank 1 --master 192.0.2.10 --master-port 29583",
+            "--context 1048576 --parallel 1 --prompt-cache-gib 0.5",
+            "--drafter-bits 4",
+            "--reasoning-effort high",
+            "--max-tokens 99",
+        ):
             self.assertIn(part, lines[1])
         self.assertNotIn("--no-drafts", lines[1])
         self.assertEqual(lines[2].split(), ["env", "tfq4.5", "=fabric0", "1"])
         self.assertIn("rank 1 ended", rest)
 
-    def test_drafts_off(self):
-        self.edit("PORT=", "DRAFTS=0\nPORT=")
+    def test_drafts_off_and_no_effort_named(self):
+        self.edit("PORT=", "DRAFTS=0\nREASONING_EFFORT=\nPORT=")
         (self.repo() / "refuse").touch()
         out = self.serve("1", "state/site.env").stdout
         self.assertIn("drafts off", out)
         self.assertIn("--no-drafts", out)
         self.assertNotIn("--drafter", out)
+        self.assertNotIn("--reasoning-effort", out)
 
     def test_the_guard_stops_its_own_engine(self):
         p = subprocess.Popen(["bash", "scripts/serve.sh", "2", "state/site.env"], cwd=self.repo(), env=self.env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)

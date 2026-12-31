@@ -80,6 +80,8 @@ curl http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/jso
 
 `GET /v1/models` names the model if yours is called otherwise. The API is OpenAI's. It listens on rank 0's loopback; to reach it from elsewhere, use an SSH tunnel, or set `HOST` together with `API_KEY_FILE`.
 
+GLM-5.4 always thinks before it answers. A request can set how much with `"reasoning_effort"`: `low`, `high` or `max`. One that names none gets `high` here (`REASONING_EFFORT` in the settings); the model's own default is `max`.
+
 ## 7. See that it is right
 
 - **The network.** `grep 'via NET' state/logs/rank-0.log` should say `NET/IB` on every line. `NET/Socket` means that the RDMA names in the site file are wrong and the traffic goes over plain sockets, which is slower.

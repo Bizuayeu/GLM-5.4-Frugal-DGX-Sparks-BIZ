@@ -80,6 +80,8 @@ curl http://127.0.0.1:8080/v1/chat/completions -H 'Content-Type: application/jso
 
 モデルの名前が違う時は、`GET /v1/models` で分かります。API は OpenAI と同じ形です。待ち受けるのは rank 0 の中だけです。ほかの機械から使う時は、SSH のトンネルを使うか、`HOST` と `API_KEY_FILE` を一緒に決めてください。
 
+GLM-5.4 は、答える前に必ず考えます。考える量は、要求の `"reasoning_effort"` に `low`・`high`・`max` のどれかを書いて決めます。書かない要求は、このレシピでは `high` です（設定の `REASONING_EFFORT`）。モデルそのものの既定は `max` です。
+
 ## 7. 正しく動いているかを見る
 
 - **網**：`grep 'via NET' state/logs/rank-0.log` の行が、全部 `NET/IB` になっていること。`NET/Socket` が出たら、設定ファイルの RDMA の名前が違います。普通のソケットで通信していて、その分遅くなります。

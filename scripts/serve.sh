@@ -48,6 +48,7 @@ export NCCL_DEBUG=${NCCL_DEBUG:-INFO} NCCL_DEBUG_SUBSYS=${NCCL_DEBUG_SUBSYS:-INI
 args=(serve "$CHECKPOINT" --tp 3 --rank "$rank" --master "$MASTER" --master-port "${MASTER_PORT:-29583}" --rank-secret "$key")
 args+=(--host "${HOST:-127.0.0.1}" --port "${PORT:-8080}" --context "$CONTEXT" --parallel "$PARALLEL" --prompt-cache-gib "$PROMPT_CACHE_GIB")
 if [ "${DRAFTS-1}" = 0 ]; then args+=(--no-drafts); elif [ -n "${DRAFTER-}" ]; then args+=(--drafter "$DRAFTER" --drafter-bits "${DRAFTER_BITS:?}"); fi
+[ -z "${REASONING_EFFORT-}" ] || args+=(--reasoning-effort "$REASONING_EFFORT")
 [ -z "${API_KEY_FILE-}" ] || args+=(--api-key-file "$API_KEY_FILE")
 
 # The load reads 100 GiB through the page cache. In a scope of its own, those pages are given back early.

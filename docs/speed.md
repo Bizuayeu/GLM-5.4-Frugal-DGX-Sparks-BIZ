@@ -13,7 +13,7 @@ All figures are from three GB10s joined in a ring, one conversation at a time, g
 | After 128,000 tokens² | 192 | 8.7 | depends on the text |
 | After 1,000,000 tokens | 116 to 119; **142** on this recipe's engine³ | 8.0 | 20.8 and 22.6 on answers in list form |
 
-¹ Eight chats of 384 tokens each, all tokens over all seconds, the wait for the first token included: 17.9 in both launches with this recipe's settings, from 15.8 (everyday advice) to 24.3 (worked arithmetic). One machine lowered its clock during the last two chats of the second launch. An undivided BF16 cache gave 20.3, but it leaves no room for a long context.
+¹ Eight chats of 384 tokens each, all tokens over all seconds, the wait for the first token included, thinking at `max`: 17.9 in both launches with this recipe's settings, from 15.8 (everyday advice) to 24.3 (worked arithmetic). One machine lowered its clock during the last two chats of the second launch. An undivided BF16 cache gave 20.3, but it leaves no room for a long context.
 
 ² One machine lowered its clock during this run. The rows for 32,000 and 128,000 tokens were measured with room for 135,168 tokens and E4M3 keys; with room for a million, 32,000 tokens gave 204 and 8.85 tok/s. All prompt speeds in this table but the 142 are from before a prompt's experts ran in one pass ([below](#what-helped)); the engine this recipe locks reads faster.
 
