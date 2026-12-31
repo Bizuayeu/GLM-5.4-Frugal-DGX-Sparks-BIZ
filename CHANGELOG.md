@@ -3,6 +3,7 @@
 ## 0.1.3
 
 - A request that names no `reasoning_effort` now gets `high`: a new setting, `REASONING_EFFORT` in `config/tp3.env`. Until now it got `max`, the model's own default. The eight chats on the speed page named none, so they ran at `max`; the page says so now.
+- A request that names no `max_tokens` may now get 32,768 tokens, thoughts included: `MAX_TOKENS` in the same file. The engine's own default, 4,096, applied until now.
 - The README no longer says "one run each" of the two builds that answered the million-token questions. The earlier one ran them twice.
 
 ## 0.1.2

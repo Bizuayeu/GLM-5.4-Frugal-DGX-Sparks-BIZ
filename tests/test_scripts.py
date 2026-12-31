@@ -133,17 +133,17 @@ class Scripts(unittest.TestCase):
 
     def test_the_engine_gets_the_recipe(self):
         self.edit("PORT=", "TF_GLM_COPIES=1\nPORT=")
-        p = subprocess.Popen(["bash", "scripts/serve.sh", "1", "state/site.env", "--max-tokens", "99"], cwd=self.repo(), env=self.env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        p = subprocess.Popen(["bash", "scripts/serve.sh", "1", "state/site.env", "--temperature", "0"], cwd=self.repo(), env=self.env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         lines = [p.stdout.readline() for _ in range(3)]
         p.send_signal(signal.SIGTERM)
         rest, _ = p.communicate(timeout=20)
         self.assertIn("rank 1 of 3, master 192.0.2.10, context 1048576", lines[0])
         for part in (
             "--tp 3 --rank 1 --master 192.0.2.10 --master-port 29583",
-            "--context 1048576 --parallel 1 --prompt-cache-gib 0.5",
+            "--context 1048576 --parallel 1 --max-tokens 32768 --prompt-cache-gib 0.5",
             "--drafter-bits 4",
             "--reasoning-effort high",
-            "--max-tokens 99",
+            "--temperature 0",
         ):
             self.assertIn(part, lines[1])
         self.assertNotIn("--no-drafts", lines[1])

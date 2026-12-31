@@ -22,7 +22,7 @@ set +a
 for v in DRAFTS TF_GLM_KV_RANKS TF_GLM_EMBED_FILE TF_GLM_DSA_COLUMNS TF_ROCE TF_GLM_COPIES TF_GLM_PRICED_WINDOWS TF_GLM_DRAFT_NOISE; do
   case ${!v-unset} in 0 | 1 | unset) ;; *) refuse "$v is 1 or 0, not '${!v}'" ;; esac
 done
-for v in MASTER CHECKPOINT CONTEXT PARALLEL PROMPT_CACHE_GIB FLOOR_GIB NCCL_SOCKET_IFNAME NCCL_IB_HCA; do
+for v in MASTER CHECKPOINT CONTEXT PARALLEL MAX_TOKENS PROMPT_CACHE_GIB FLOOR_GIB NCCL_SOCKET_IFNAME NCCL_IB_HCA; do
   [ -n "${!v-}" ] || refuse "$v has no value in config/tp3.env or $site"
 done
 [[ $FLOOR_GIB =~ ^[0-9]+$ ]] || refuse "FLOOR_GIB is a whole number, not '$FLOOR_GIB'"
@@ -46,7 +46,7 @@ export NCCL_IB_SUBNET_AWARE_ROUTING=1 NCCL_MIN_NCHANNELS=4 NCCL_MAX_NCHANNELS=4 
 export NCCL_DEBUG=${NCCL_DEBUG:-INFO} NCCL_DEBUG_SUBSYS=${NCCL_DEBUG_SUBSYS:-INIT,NET}
 
 args=(serve "$CHECKPOINT" --tp 3 --rank "$rank" --master "$MASTER" --master-port "${MASTER_PORT:-29583}" --rank-secret "$key")
-args+=(--host "${HOST:-127.0.0.1}" --port "${PORT:-8080}" --context "$CONTEXT" --parallel "$PARALLEL" --prompt-cache-gib "$PROMPT_CACHE_GIB")
+args+=(--host "${HOST:-127.0.0.1}" --port "${PORT:-8080}" --context "$CONTEXT" --parallel "$PARALLEL" --max-tokens "$MAX_TOKENS" --prompt-cache-gib "$PROMPT_CACHE_GIB")
 if [ "${DRAFTS-1}" = 0 ]; then args+=(--no-drafts); elif [ -n "${DRAFTER-}" ]; then args+=(--drafter "$DRAFTER" --drafter-bits "${DRAFTER_BITS:?}"); fi
 [ -z "${REASONING_EFFORT-}" ] || args+=(--reasoning-effort "$REASONING_EFFORT")
 [ -z "${API_KEY_FILE-}" ] || args+=(--api-key-file "$API_KEY_FILE")
