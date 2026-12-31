@@ -1,7 +1,7 @@
 """Long prompts with known answers, and their grading: how docs/validation.md's two tests were made.
 
     python long_prompt.py build facts|chains SIZE SEED --tokenizer DIR/tokenizer.json --text FOLDER -o prompt.json
-    python long_prompt.py ask URL prompt.json -o answer.json
+    python long_prompt.py ask URL prompt.json -o answer.json [--key-file FILE]
     python long_prompt.py grade prompt.json answer.json
 
 facts   twelve notes, "the brass telescope is kept in room 3753", at even distances; the question names fourteen objects,
@@ -128,12 +128,13 @@ def grade(text, want):
     return got
 
 
-def ask(url, prompt, most=8192):
+def ask(url, prompt, most=8192, key=None):
     url, ids = url.rstrip("/"), prompt["ids"]
-    with urllib.request.urlopen(f"{url}/v1/models", timeout=30) as r:
+    auth = {"Authorization": f"Bearer {key}"} if key else {}
+    with urllib.request.urlopen(urllib.request.Request(f"{url}/v1/models", headers=auth), timeout=30) as r:
         model = json.load(r)["data"][0]["id"]
     body = {"model": model, "prompt": ids, "max_tokens": most, "temperature": 0, "stream": True, "stream_options": {"include_usage": True}}
-    request = urllib.request.Request(f"{url}/v1/completions", json.dumps(body).encode(), {"Content-Type": "application/json"})
+    request = urllib.request.Request(f"{url}/v1/completions", json.dumps(body).encode(), {"Content-Type": "application/json", **auth})
     began, first, last, new, text, why = time.time(), 0.0, 0.0, 0, "", None
     with urllib.request.urlopen(request, timeout=6 * 3600) as r:
         for line in r:
@@ -177,6 +178,7 @@ def main():
     a = sub.add_parser("ask")
     a.add_argument("url")
     a.add_argument("prompt")
+    a.add_argument("--key-file", help="the server's API_KEY_FILE, if it has one")
     g = sub.add_parser("grade")
     g.add_argument("prompt")
     g.add_argument("answer")
@@ -193,7 +195,7 @@ def main():
         return
     prompt = json.loads(Path(o.prompt).read_text(encoding="utf-8"))
     if o.command == "ask":
-        answer = ask(o.url, prompt)
+        answer = ask(o.url, prompt, key=Path(o.key_file).read_text(encoding="utf-8").strip() if o.key_file else None)
         Path(o.out).write_text(json.dumps(answer, ensure_ascii=False, indent=1), encoding="utf-8")
     else:
         answer = json.loads(Path(o.answer).read_text(encoding="utf-8"))

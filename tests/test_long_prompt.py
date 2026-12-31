@@ -96,16 +96,20 @@ class Grade(unittest.TestCase):
 
 class Ask(unittest.TestCase):
     def test_one_round(self):
+        keys = []
+
         class Server(http.server.BaseHTTPRequestHandler):
             def log_message(self, *_):
                 pass
 
             def do_GET(self):
+                keys.append(self.headers.get("Authorization"))
                 self.send_response(200)
                 self.end_headers()
                 self.wfile.write(b'{"data": [{"id": "m"}]}')
 
             def do_POST(self):
+                keys.append(self.headers.get("Authorization"))
                 body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 assert body["prompt"] == [1, 2]
                 self.send_response(200)
@@ -120,6 +124,8 @@ class Ask(unittest.TestCase):
         threading.Thread(target=s.serve_forever, daemon=True).start()
         a = lp.ask(f"http://127.0.0.1:{s.server_port}/", {"ids": [1, 2]})
         self.assertEqual((a["text"], a["new"], a["why"], a["size"]), ("ab", 2, "stop", 2))
+        lp.ask(f"http://127.0.0.1:{s.server_port}/", {"ids": [1, 2]}, key="k")
+        self.assertEqual(keys, [None, None, "Bearer k", "Bearer k"])
 
     def test_the_text_is_the_same_for_a_seed(self):
         with tempfile.TemporaryDirectory() as d:
