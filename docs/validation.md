@@ -91,7 +91,7 @@ The notes stand out from the text around them, so this is an easy test. The keys
 - **Answers get worse between 100,000 and 300,000 tokens**, with a BF16 cache too. Finer rows do not bring them back. Nothing here says that the 4.5-bit cache is the cause.
 - **A low score need not mean that the facts were not found.** On the first 300,000-token prompt, the 6.0-bit run collected the people, the buildings and the numbers in its reasoning, then answered "none" to 15 of 16. The BF16 run answered "none" to nine.
 - **Asked one question at a time** from the same kept million tokens, it got 9 of 16 as scored, and a tenth was right but for a word in front. Three questions it had answered in the list went wrong, two it had missed went right. So the way of asking alone moves the score by a question or two.
-- **11 against 12 does not rank the two builds.** At seven right in ten, chance alone moves 16 questions by about 1.8 (one standard deviation). Whether the build has a part in it is open: the same input on both has not been compared yet.
+- **11 against 12 does not rank the two builds.** At seven right in ten, chance alone moves 16 questions by about 1.8 (one standard deviation). Given the same input, without drafts and with `o_proj` in MXFP8, the build of that run and the engine before this one gave the same answer, letter for letter, at 957 tokens and at 100,000. At a million this has not been compared, nor have `o_proj` and the way of asking been tried one at a time.
 - **Three of the four misses in the run with 12** are questions with a missing note, answered from another note with a similar name.
 - One greedy run each. Do not rank the caches by this table.
 
