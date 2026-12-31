@@ -100,7 +100,7 @@ Each row is that one change, in and out, on this model. The two RDMA rows are ex
 ## What did not
 
 - **Gathering four layers' cache rows in one exchange.** Exchanges a token fell from 106 to about 20, and the speed stayed where it was. The time went into the exchanges themselves, not their number; `TF_ROCE=1` was the answer.
-- **Several people at once on three machines.** Four chats at the same time gave 20.0 to 20.1 tok/s in all, what one gives alone: the engine takes a looped model's streams in turn. Computing them together (`TF_GLM_SHARED=1`) gave 28.6 to 28.9, but it needs an undivided cache, which leaves no room for a long context. Three machines are for one person. For more, use four.
+- **Several people at once on three machines.** With an undivided cache, four chats at the same time gave 20.0 to 20.1 tok/s in all, what one gives alone: the engine takes a looped model's streams in turn. Computing them together (`TF_GLM_SHARED=1`) gave 28.6 to 28.9. The divided cache can do neither, and an undivided one leaves no room for a long context. Three machines are for one person. For more, use four.
 - **Draft lengths by times measured at the start** (`TF_GLM_PRICED_WINDOWS=1`). Chats ran 2% slower: it drafts further, and 68% of the drafts landed instead of 80%.
 - **Wider copying of earlier text as drafts** (`TF_GLM_COPIES=1`). Two launches each way, the same text. Six tasks that hand back a given text with small changes ran at 28.4 and 28.7 tok/s with it, 28.6 and 28.6 without. Eight chats ran at 17.5 and 17.7 with it, 17.6 and 17.9 without.
 - **Finer cache rows.** 6.0 bits a value instead of 4.5 answered no better at a million tokens ([validation](validation.md#a-million-tokens)).

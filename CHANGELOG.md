@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.5
+
+- `serve.sh` refuses a `PARALLEL` other than 1 while the cache is divided. The engine does not, and it mixes conversations: opened for 28 of them and asked two questions at the same time, it gave one the other's answer and reported no error. The recipe has always set 1, so this happens only if you changed it.
+- `serve.sh` also refuses `--parallel` among the arguments you add, which went past the setting.
+- The cache and speed pages say that the divided cache is for one conversation at a time, whatever the setting.
+
 ## 0.1.4
 
 - The engine is three commits newer. A prompt's cache rows go between the machines over RDMA in pieces, and the experts' files are read on several threads. A million tokens are read in 1 h 26 min instead of 1 h 57 min, the next message's first word comes after 11 seconds instead of 17, and a start takes about two minutes instead of six. The answers we compared, one of them after a million tokens, are the same to the letter.

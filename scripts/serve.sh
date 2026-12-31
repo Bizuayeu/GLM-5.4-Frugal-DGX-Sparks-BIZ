@@ -25,6 +25,9 @@ done
 for v in MASTER CHECKPOINT CONTEXT PARALLEL MAX_TOKENS PROMPT_CACHE_GIB FLOOR_GIB NCCL_SOCKET_IFNAME NCCL_IB_HCA; do
   [ -n "${!v-}" ] || refuse "$v has no value in config/tp3.env or $site"
 done
+case " $*" in *" --parallel"*) refuse "set PARALLEL in $site, not --parallel" ;; esac
+[ "${TF_GLM_KV_RANKS-}" != 1 ] || [ "$PARALLEL" = 1 ] ||
+  refuse "PARALLEL is 1 while TF_GLM_KV_RANKS=1, not '$PARALLEL': the engine would mix the conversations and report no error"
 [[ $FLOOR_GIB =~ ^[0-9]+$ ]] || refuse "FLOOR_GIB is a whole number, not '$FLOOR_GIB'"
 
 engine=${ENGINE:-$here/state/engine/tensorfold-native}

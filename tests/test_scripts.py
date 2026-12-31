@@ -160,6 +160,18 @@ class Scripts(unittest.TestCase):
         self.assertNotIn("--drafter", out)
         self.assertNotIn("--reasoning-effort", out)
 
+    def test_one_conversation_while_the_rows_are_divided(self):
+        (self.repo() / "refuse").touch()
+        self.edit("PORT=", "PARALLEL=2\nPORT=")
+        r = self.serve("0", "state/site.env")
+        self.assertEqual(r.returncode, 2, r.stdout)
+        self.assertIn("PARALLEL is 1 while TF_GLM_KV_RANKS=1, not '2'", r.stderr)
+        self.edit("PARALLEL=2", "PARALLEL=2\nTF_GLM_KV_RANKS=0")
+        self.assertIn("--parallel 2", self.serve("0", "state/site.env").stdout)
+        r = self.serve("0", "state/site.env", "--parallel", "4")
+        self.assertEqual(r.returncode, 2, r.stdout)
+        self.assertIn("not --parallel", r.stderr)
+
     def test_the_guard_stops_its_own_engine(self):
         p = subprocess.Popen(["bash", "scripts/serve.sh", "2", "state/site.env"], cwd=self.repo(), env=self.env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         for _ in range(3):
