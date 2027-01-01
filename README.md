@@ -52,17 +52,17 @@ The answers were compared, row by row, with a plain program that runs the BF16 r
 
 ## Where the engine stands
 
-The engine is a [development branch](https://github.com/Bizuayeu/TensorFold/tree/glm54-tfq6-cache) of TensorFold. Most of its parts are in TensorFold's `main` or under review there.
+The engine is a [development branch](https://github.com/Bizuayeu/TensorFold/tree/glm54-tfq6-cache) of TensorFold. Most of its parts are in TensorFold's `main` or under review there. The 4.5-bit cache stays here.
 
 | Part | State |
 |---|---|
 | Experts in TFQ v6, MXFP8 weights, faster experts and drafts | in `main` |
 | `o_proj` in TFQ v6 | in `main` ([#12376](https://github.com/ashhart/TensorFold/pull/12376)) |
 | GLM-5.4's loop | in `main` ([#12422](https://github.com/ashhart/TensorFold/pull/12422), by @ajensenwaud) |
-| Serving GLM-5.4 | [#12724](https://github.com/ashhart/TensorFold/pull/12724), by @ajensenwaud |
+| Serving GLM-5.4 | in `main` ([#12724](https://github.com/ashhart/TensorFold/pull/12724), by @ajensenwaud) |
 | The cache divided over three machines | in `main` ([#12434](https://github.com/ashhart/TensorFold/pull/12434)) |
-| The cache at 4.5 bits | [#12453](https://github.com/ashhart/TensorFold/pull/12453); whether TensorFold takes it is [open](https://github.com/ashhart/TensorFold/issues/12334) |
-| Reading the experts' files on several threads | [#12799](https://github.com/ashhart/TensorFold/pull/12799) |
+| The cache at 4.5 bits | on this branch only. TensorFold [declined it](https://github.com/ashhart/TensorFold/pull/12453#issuecomment-8282376242) on 1 January 2027: it takes only caches that lose nothing |
+| Reading the experts' files on several threads | in `main` ([#12799](https://github.com/ashhart/TensorFold/pull/12799)) |
 | Sending a prompt's cache rows over RDMA | on this branch only |
 
 ## Pages

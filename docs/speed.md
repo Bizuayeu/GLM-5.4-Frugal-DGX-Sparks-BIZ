@@ -11,14 +11,14 @@ All figures are from three GB10s joined in a ring, one conversation at a time, g
 | Short prompts | | 10.2 tok/s | 17 to 18 tok/s in chat¹ |
 | After 32,000 tokens | 207 tok/s | 9.0 | depends on the text |
 | After 128,000 tokens² | 192 | 8.7 | depends on the text |
-| After 85,000 tokens | 259 and 265 on 0.1.4's engine; **261** on this one | | depends on the text |
-| After 1,000,000 tokens | 116 to 119; 193 on 0.1.4's engine, **204** on this one³ | 8.0 | 20.8 and 22.6 on answers in list form |
+| After 85,000 tokens | 259 and 265 on 0.1.4's engine, 261 on 0.1.6's, **262** on this one | | depends on the text |
+| After 1,000,000 tokens | 116 to 119; 193 on 0.1.4's engine, **204** on 0.1.6's³ | 8.0 | 20.8 and 22.6 on answers in list form |
 
-¹ Eight chats of 384 tokens each, all tokens over all seconds, the wait for the first token included, thinking at `max`: 17.9 in two launches with this recipe's settings, from 15.8 (everyday advice) to 24.3 (worked arithmetic). One machine lowered its clock during the last two chats of the second launch. An undivided BF16 cache gave 20.3, but it leaves no room for a long context. Two later launches gave 17.0 ([below](#at-high-and-with-sparkdash)) and 17.7. All this was on 0.1.3's engine. 0.1.4's wrote four such chats at the same speed, within half a per cent, and this one's wrote them 1 to 3% faster, in one launch.
+¹ Eight chats of 384 tokens each, all tokens over all seconds, the wait for the first token included, thinking at `max`: 17.9 in two launches with this recipe's settings, from 15.8 (everyday advice) to 24.3 (worked arithmetic). One machine lowered its clock during the last two chats of the second launch. An undivided BF16 cache gave 20.3, but it leaves no room for a long context. Two later launches gave 17.0 ([below](#at-high-and-with-sparkdash)) and 17.7. All this was on 0.1.3's engine. 0.1.4's wrote four such chats at the same speed, within half a per cent, 0.1.6's wrote them 1 to 3% faster than that, and this version's engine wrote four chats 3 to 6% faster than 0.1.6's, one launch each.
 
 ² One machine lowered its clock during this run. The rows for 32,000 and 128,000 tokens were measured with room for 135,168 tokens and E4M3 keys; with room for a million, 32,000 tokens gave 204 and 8.85 tok/s. The prompt speeds that name no engine are from before three of the changes [below](#what-helped); the engine this recipe locks reads faster.
 
-³ One run on each engine: 1,000,008 tokens in 4,910 s on this one (a commit earlier, when [new text](memory.md#what-was-cut-and-what-it-cost) still took 3 to 4% longer), 5,187 s on 0.1.4's, 7,030 s on 0.1.3's and 8,422 s on an earlier build. They were not equally hot. On this engine one machine ran at 2,000 MHz instead of 2,200 from the sixth minute on, and a second after half an hour. Clocks went down in the other runs too, at other times.
+³ One run on each engine: 1,000,008 tokens in 4,910 s on 0.1.6's (a commit before its release, when [new text](memory.md#what-was-cut-and-what-it-cost) still took 3 to 4% longer), 5,187 s on 0.1.4's, 7,030 s on 0.1.3's and 8,422 s on an earlier build. They were not equally hot. On 0.1.6's one machine ran at 2,000 MHz instead of 2,200 from the sixth minute on, and a second after half an hour. Clocks went down in the other runs too, at other times.
 
 - **Reading is the long part.** 4,246 tokens take 16 seconds, 85,000 about five and a half minutes, a million 1 h 22 min. The next message in the same conversation reads only what is new, [below](#the-next-message).
 - **Longer prompts read more slowly.** Part of the time grows with the square of the length: about 25 of the 86 minutes that a million tokens took on 0.1.4's engine, and 56 of 117 on 0.1.3's. That is worked out from the times at 85,199 and 1,000,008 tokens.
@@ -53,11 +53,11 @@ The engine keeps the last conversation in place (`PROMPT_CACHE_GIB=0.5`). From t
 | 8,473 tokens | 52.2 s | 12.7 s |
 | 85,333 tokens | 487.5 s | 18.3 s |
 
-At a million tokens, on this recipe's engine, the first word of the next reply came after 10.7 s, and after 10.4 s for the message after that. Reading from the start had taken 1 h 22 min.
+At a million tokens, on 0.1.6's engine, the first word of the next reply came after 10.7 s, and after 10.4 s for the message after that. Reading from the start had taken 1 h 22 min.
 
 An agent that sends its whole history every time gains most. One coding task (mini-swe-agent, `high`, the default temperature of 1) took 35 requests and 24 minutes, and its longest prompt was 33,163 tokens. Of all the prompt tokens it sent, 91% were still in place. It wrote at 10.6 tok/s, slower than the short chats; for the last 15 minutes one machine ran at a lower clock.
 
-The table is from a test build that still read a prompt's experts in four passes, and that long read was a slow one: another of the same length took 431 s. On 0.1.4's engine, 85,199 tokens took 321 and 329 s, and the first word of the next message's reply came after 6.1 s. On this one they took 326 s.
+The table is from a test build that still read a prompt's experts in four passes, and that long read was a slow one: another of the same length took 431 s. On 0.1.4's engine, 85,199 tokens took 321 and 329 s, and the first word of the next message's reply came after 6.1 s. On 0.1.6's they took 326 s, on this one 325 s.
 
 - **It goes on from a multiple of 2,048 tokens,** so up to 2,047 old tokens are read again with the new ones. A conversation shorter than that is read whole.
 - **One conversation is kept.** After another one, a short conversation came back from a small copy, once. Expect a long one to be read from the start.

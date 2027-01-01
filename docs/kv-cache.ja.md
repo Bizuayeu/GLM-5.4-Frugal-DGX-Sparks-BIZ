@@ -49,6 +49,6 @@ BF16 の索引のキーは、この形では分けられません。照らす計
 ## 限り
 
 - **会話は 1 本ずつです。** 分けた KV に入る会話は 1 本なので、`PARALLEL` は 1 のままにしてください。増やした起動は、`serve.sh` もエンジンも断ります。最後の会話は残るので、その次の発言では[新しい分だけを読みます](speed.ja.md#次の発言)。数人で使う時や、会話を行き来する時は、4 台で動かしてください。
-- **4.5 bit は、開発版だけの機能です。** 行を 3 台で分ける所は、TensorFold の `main` に入りました（[#12434](https://github.com/ashhart/TensorFold/pull/12434)）。4.5 bit の行を受け入れるかは、[まだ決まっていません](https://github.com/ashhart/TensorFold/issues/12334)。
+- **4.5 bit は、開発版だけの機能です。** 行を 3 台で分ける所は、TensorFold の `main` に入りました（[#12434](https://github.com/ashhart/TensorFold/pull/12434)）。4.5 bit の行は、2027 年 1 月 1 日に[受け入れないと決まりました](https://github.com/ashhart/TensorFold/pull/12453#issuecomment-8282376242)。値を落とす KV は受けない、という方針です。このレシピは、自分のブランチを使い続けます。
 
 置き方の手本は、MiaAI-Lab が GLM-5.3 を DGX Spark 3 台で動かした時のパッチです（[0112](https://github.com/MiaAI-Lab/GLM-5.3-EXL3-3x-DGX-Sparks-TensorFold/blob/eb6414b488c3bc58605cad3dc96391c7584d6bec/patches/0112-glm-full-cp-caches.patch)、[0113](https://github.com/MiaAI-Lab/GLM-5.3-EXL3-3x-DGX-Sparks-TensorFold/blob/eb6414b488c3bc58605cad3dc96391c7584d6bec/patches/0113-glm-full-context-parallel.patch)、[0115](https://github.com/MiaAI-Lab/GLM-5.3-EXL3-3x-DGX-Sparks-TensorFold/blob/eb6414b488c3bc58605cad3dc96391c7584d6bec/patches/0115-glm-full-kv-fp4.patch)、[0133](https://github.com/MiaAI-Lab/GLM-5.3-EXL3-3x-DGX-Sparks-TensorFold/blob/eb6414b488c3bc58605cad3dc96391c7584d6bec/patches/0133-glm-full-kv-fp4x.patch)）。向こうは Python のエンジン用なので、設計と数式を Zig と CUDA で書き直しました。

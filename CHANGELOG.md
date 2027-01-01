@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.7
+
+- **The GPU no longer reads the token table's file itself.** That table turns each token of the text into numbers, and the recipe leaves it in its file (`TF_GLM_EMBED_FILE=1`). On a GB10, a GPU that reads a file's pages straight from the system's memory can rarely get another page's bytes. [NVIDIA has known since December](https://forums.developer.nvidia.com/t/gb10-dgx-spark-gpu-reads-of-an-ext4-file-mapping-through-ats-sometimes-return-another-pages-bytes-when-the-access-has-to-fault/391122), and we have seen no fix yet. We met it in a development engine, never in a release of this recipe, where it changed replies of GLM-5.3-Flash.
+- **Up to 0.1.6 we know of no wrong read, but cannot rule one out.** It takes pages that the system holds in pieces of 64 KiB or more. Up to 0.1.6 the engine told the system to read single pages of 4 KiB (`MADV_RANDOM`), and on our machines the table was out of memory at every start, so its pages came in singly. Our test texts were the same to the letter on every version we compared. Now the CPU copies the rows each pass needs and sends them to the GPU.
+- The engine is newer, so it needs a new build. It reads the whole table once, as the last step of a start, and the table then stays in memory as long as the system has room. Here, this version's engine wrote four chats 3 to 6% faster than 0.1.6's, one launch each.
+- The README and the cache page say what TensorFold has decided: it [does not take the 4.5-bit cache](https://github.com/ashhart/TensorFold/pull/12453#issuecomment-8282376242). Nothing changes in this recipe, which runs its own branch. #12724 and #12799 are in `main`.
+- The speed, memory and validation pages say 0.1.6's engine where a figure was taken on that one and not again.
+
 ## 0.1.6
 
 - The engine is seven commits newer, so it needs a new build. It fetches the cache rows a prompt's next layers need while the current ones compute (`TF_GLM_KV_AHEAD=1`). A million tokens were read in 1 h 22 min instead of 1 h 26 min, one run each and not equally hot, with the same answers to the letter. That run was made a commit earlier, before the next change. At 85,199 tokens there is no gain we can see: 326 s, against 321 and 329.

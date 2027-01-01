@@ -52,17 +52,17 @@ BF16 版をそのまま通すプログラムを作り、答えを 1 行ずつ比
 
 ## エンジンの今
 
-エンジンは、TensorFold の[開発版のブランチ](https://github.com/Bizuayeu/TensorFold/tree/glm54-tfq6-cache)です。部品の多くは、TensorFold の `main` に入ったか、審査を受けています。
+エンジンは、TensorFold の[開発版のブランチ](https://github.com/Bizuayeu/TensorFold/tree/glm54-tfq6-cache)です。部品の多くは、TensorFold の `main` に入ったか、審査を受けています。4.5 bit の KV は、このブランチに残ります。
 
 | 部品 | 状態 |
 |---|---|
 | TFQ v6 の expert、MXFP8 の重み、expert と投機の高速化 | `main` に入った |
 | TFQ v6 の `o_proj` | `main` に入った（[#12376](https://github.com/ashhart/TensorFold/pull/12376)） |
 | GLM-5.4 のループ | `main` に入った（[#12422](https://github.com/ashhart/TensorFold/pull/12422)、@ajensenwaud） |
-| GLM-5.4 の配信 | [#12724](https://github.com/ashhart/TensorFold/pull/12724)（@ajensenwaud） |
+| GLM-5.4 の配信 | `main` に入った（[#12724](https://github.com/ashhart/TensorFold/pull/12724)、@ajensenwaud） |
 | 3 台で分ける KV | `main` に入った（[#12434](https://github.com/ashhart/TensorFold/pull/12434)） |
-| 4.5 bit の KV | [#12453](https://github.com/ashhart/TensorFold/pull/12453)。TensorFold が受け入れるかは[まだ決まっていない](https://github.com/ashhart/TensorFold/issues/12334) |
-| expert のファイルを、複数のスレッドで読む | [#12799](https://github.com/ashhart/TensorFold/pull/12799) |
+| 4.5 bit の KV | このブランチだけ。TensorFold は 2027 年 1 月 1 日に[受け入れないと決めた](https://github.com/ashhart/TensorFold/pull/12453#issuecomment-8282376242)（値を落とす KV は受けない方針） |
+| expert のファイルを、複数のスレッドで読む | `main` に入った（[#12799](https://github.com/ashhart/TensorFold/pull/12799)） |
 | prompt の KV の行を RDMA で送る | このブランチだけ |
 
 ## 文書

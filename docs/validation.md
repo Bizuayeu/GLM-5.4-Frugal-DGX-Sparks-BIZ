@@ -86,7 +86,7 @@ The notes stand out from the text around them, so this is an easy test. The keys
 | 1,000,000 (one) | does not fit | 12¹, 11² | 10 |
 
 ¹ With the int8 keys this recipe uses. The other 4.5-bit and 6.0-bit runs had E4M3 keys.<br>
-² On the engine and settings of this recipe, with drafts. Three things differ from the run with 12: the build, `o_proj` (TFQ v6 at 6.0 bits here, MXFP8 there), and the way of asking (as a chat, which adds eight tokens). With 16 questions, a difference of one is within the spread to expect. Against the run with 12, one wrong answer turned right and two right ones wrong: a name left out of the list, and a wrong number for the right person and building. 0.1.3's engine, 0.1.4's and this one gave the same answer, letter for letter.
+² On the engine and settings of this recipe, with drafts. Three things differ from the run with 12: the build, `o_proj` (TFQ v6 at 6.0 bits here, MXFP8 there), and the way of asking (as a chat, which adds eight tokens). With 16 questions, a difference of one is within the spread to expect. Against the run with 12, one wrong answer turned right and two right ones wrong: a name left out of the list, and a wrong number for the right person and building. 0.1.3's engine, 0.1.4's and 0.1.6's gave the same answer, letter for letter.
 
 - **Answers get worse between 100,000 and 300,000 tokens**, with a BF16 cache too. Finer rows do not bring them back. Nothing here says that the 4.5-bit cache is the cause.
 - **A low score need not mean that the facts were not found.** On the first 300,000-token prompt, the 6.0-bit run collected the people, the buildings and the numbers in its reasoning, then answered "none" to 15 of 16. The BF16 run answered "none" to nine.
