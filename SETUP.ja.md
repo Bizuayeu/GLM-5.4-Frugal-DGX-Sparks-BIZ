@@ -11,7 +11,7 @@
 - 1 台に 340 GB のディスクの空き。重みが 326 GB、投機用の重みが 4 GB です。
 - 長い prompt の前に、[GPU のクロックに上限をかけます](docs/speed.ja.md#熱)。
 
-モデルを動かす間は、ほかのプログラムを止めてください。119 GiB のうち 115 GiB を使います。
+モデルを動かす間は、ほかのプログラムを止めてください。119 GiB のうち 116 GiB を使います。
 
 ## 2. ダウンロード
 
@@ -69,7 +69,7 @@ bash scripts/cluster.sh state/site.env check
 bash scripts/cluster.sh state/site.env start
 ```
 
-`check` は、エンジン・設定・鍵・重みが 3 台で同じかと、メモリの空きを見ます。`start` は、同じ事を確かめてから 3 台を起こし、答えられるまで待ちます。いちばん最初の起動は、重みを全部読んでチェックサムを取ります。前の版のエンジンでは約 13 分で、その後は測り直していません。2 回目からは約 2 分、エンジンを替えた直後は約 3 分です。
+`check` は、エンジン・設定・鍵・重みが 3 台で同じかと、メモリの空きを見ます。`start` は、同じ事を確かめてから 3 台を起こし、答えられるまで待ちます。いちばん最初の起動は、重みを全部読んでチェックサムを取ります。0.1.3 のエンジンでは約 13 分で、その後は測り直していません。2 回目からは約 2 分、エンジンを替えた直後は約 3 分です。
 
 rank 0 で尋ねます。
 
@@ -101,7 +101,7 @@ bash scripts/cluster.sh state/site.env stop
 | 出る物 | 意味 |
 |---|---|
 | `check` の `differs from rank 0` | 下の行に、違うファイルの名前が出る。rank 0 から写す |
-| `a start needs 115 GiB available`（`CONTEXT` を短くすると、数も小さくなる） | ほかのプログラムがメモリを使っている。デスクトップの画面だけで数 GiB 使うこともある |
+| `a start needs 116 GiB available`（`CONTEXT` を短くすると、数も小さくなる） | ほかのプログラムがメモリを使っている。デスクトップの画面だけで数 GiB 使うこともある |
 | `other users can read …rank.key` | `chmod 600 state/rank.key` |
 | `serve.sh: … GiB available, below 3: stopping the engine` | メモリの見張りが止めた。壊れてはいない。[場所を空ける](docs/memory.ja.md#場所が足りない時) |
 | 起動の途中の `rank R is gone` | 続けて log の終わりが出る。原因は、最初に止まった台の log にある。ほかの台には「相手がいなくなった」としか出ない |

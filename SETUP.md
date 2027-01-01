@@ -11,7 +11,7 @@ From three bare GB10s to a first answer. Most of the time is the download: 330 G
 - 340 GB of free disk on each: the weights are 326 GB, the drafter 4.
 - Before long prompts, [cap the GPU clock](docs/speed.md#heat).
 
-Nothing else should run on the machines while the model does. It needs 115 of the 119 GiB.
+Nothing else should run on the machines while the model does. It needs 116 of the 119 GiB.
 
 ## 2. Download
 
@@ -69,7 +69,7 @@ bash scripts/cluster.sh state/site.env check
 bash scripts/cluster.sh state/site.env start
 ```
 
-`check` compares the engine, the settings, the key and the weights on the three machines and looks for free memory. `start` checks the same, starts the three ranks and waits. The very first start reads every weight for its checksum; with the engine before this one that took us about 13 minutes, and we have not timed it since. Later ones take about two minutes, or three after a change of engine.
+`check` compares the engine, the settings, the key and the weights on the three machines and looks for free memory. `start` checks the same, starts the three ranks and waits. The very first start reads every weight for its checksum; with 0.1.3's engine that took us about 13 minutes, and we have not timed it since. Later ones take about two minutes, or three after a change of engine.
 
 On rank 0:
 
@@ -101,7 +101,7 @@ It ends this recipe's three ranks and leaves other programs alone.
 | You see | It means |
 |---|---|
 | `check`: `differs from rank 0` | the lines below it name the file. Copy it from rank 0 |
-| `a start needs 115 GiB available` (less with a shorter `CONTEXT`) | another program holds memory. A desktop session alone can take several GiB |
+| `a start needs 116 GiB available` (less with a shorter `CONTEXT`) | another program holds memory. A desktop session alone can take several GiB |
 | `other users can read …rank.key` | `chmod 600 state/rank.key` |
 | `serve.sh: … GiB available, below 3: stopping the engine` | the memory guard. Nothing is broken; [make room](docs/memory.md#if-you-need-room) |
 | `rank R is gone` during a start | the log's last lines follow. The first machine to stop names the cause; the others only report that a rank left |

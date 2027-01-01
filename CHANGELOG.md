@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.6
+
+- The engine is seven commits newer, so it needs a new build. It fetches the cache rows a prompt's next layers need while the current ones compute (`TF_GLM_KV_AHEAD=1`). A million tokens were read in 1 h 22 min instead of 1 h 26 min, one run each and not equally hot, with the same answers to the letter. That run was made a commit earlier, before the next change. At 85,199 tokens there is no gain we can see: 326 s, against 321 and 329.
+- That takes 0.34 GiB more on each machine. The least free memory in the million-token run was 3.53 GiB, and `serve.sh` stops the engine below 3. `TF_GLM_KV_AHEAD=0` gives the memory back.
+- Text read for the first time no longer takes 3 to 4% longer (measured at 24,576 tokens) with the token table left in its file (`TF_GLM_EMBED_FILE=1`, as the recipe has always set it). The GPU had waited for each page of new rows.
+- The engine itself now refuses more than one conversation while the cache is divided, as `serve.sh` has since 0.1.5.
+- `cluster.sh` asks for 116 GiB before a start with the full context, not 115.
+- The pages name the engine a figure was measured on by its version.
+
 ## 0.1.5
 
 - `serve.sh` refuses a `PARALLEL` other than 1 while the cache is divided. The engine does not, and it mixes conversations: opened for 28 of them and asked two questions at the same time, it gave one the other's answer and reported no error. The recipe has always set 1, so this happens only if you changed it.

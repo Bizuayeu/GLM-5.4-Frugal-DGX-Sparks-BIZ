@@ -61,7 +61,7 @@ Drafting may only change the speed. With DFlash2 at 4 bits, eight short chats of
 
 ## Going on with a conversation
 
-Keeping a conversation may only change the wait. Ten messages that went on from the kept cache gave the same text as the same request read from the start: eight on a test build with the same change, two on the engine before this one. The longest had 85,333 tokens, and three of the ten used drafts. At a million tokens this has not been compared: two follow-up questions were answered from the kept cache, but not also from the start.
+Keeping a conversation may only change the wait. Ten messages that went on from the kept cache gave the same text as the same request read from the start: eight on a test build with the same change, two on 0.1.3's engine. The longest had 85,333 tokens, and three of the ten used drafts. At a million tokens this has not been compared: two follow-up questions were answered from the kept cache, but not also from the start.
 
 ## A million tokens
 
@@ -86,12 +86,12 @@ The notes stand out from the text around them, so this is an easy test. The keys
 | 1,000,000 (one) | does not fit | 12¹, 11² | 10 |
 
 ¹ With the int8 keys this recipe uses. The other 4.5-bit and 6.0-bit runs had E4M3 keys.<br>
-² On the engine and settings of this recipe, with drafts. Three things differ from the run with 12: the build, `o_proj` (TFQ v6 at 6.0 bits here, MXFP8 there), and the way of asking (as a chat, which adds eight tokens). With 16 questions, a difference of one is within the spread to expect. Against the run with 12, one wrong answer turned right and two right ones wrong: a name left out of the list, and a wrong number for the right person and building. The engine before this one and this version's gave the same answer, letter for letter.
+² On the engine and settings of this recipe, with drafts. Three things differ from the run with 12: the build, `o_proj` (TFQ v6 at 6.0 bits here, MXFP8 there), and the way of asking (as a chat, which adds eight tokens). With 16 questions, a difference of one is within the spread to expect. Against the run with 12, one wrong answer turned right and two right ones wrong: a name left out of the list, and a wrong number for the right person and building. 0.1.3's engine, 0.1.4's and this one gave the same answer, letter for letter.
 
 - **Answers get worse between 100,000 and 300,000 tokens**, with a BF16 cache too. Finer rows do not bring them back. Nothing here says that the 4.5-bit cache is the cause.
 - **A low score need not mean that the facts were not found.** On the first 300,000-token prompt, the 6.0-bit run collected the people, the buildings and the numbers in its reasoning, then answered "none" to 15 of 16. The BF16 run answered "none" to nine.
 - **Asked one question at a time** from the same kept million tokens, it got 9 of 16 as scored, and a tenth was right but for a word in front. Three questions it had answered in the list went wrong, two it had missed went right. So the way of asking alone moves the score by a question or two.
-- **11 against 12 does not rank the two builds.** At seven right in ten, chance alone moves 16 questions by about 1.8 (one standard deviation). Given the same input, without drafts and with `o_proj` in MXFP8, the build of that run and the engine before this one gave the same answer, letter for letter, at 957 tokens and at 100,000. At a million this has not been compared, nor have `o_proj` and the way of asking been tried one at a time.
+- **11 against 12 does not rank the two builds.** At seven right in ten, chance alone moves 16 questions by about 1.8 (one standard deviation). Given the same input, without drafts and with `o_proj` in MXFP8, the build of that run and 0.1.3's engine gave the same answer, letter for letter, at 957 tokens and at 100,000. At a million this has not been compared, nor have `o_proj` and the way of asking been tried one at a time.
 - **Three of the four misses in the run with 12** are questions with a missing note, answered from another note with a similar name.
 - One greedy run each. Do not rank the caches by this table.
 

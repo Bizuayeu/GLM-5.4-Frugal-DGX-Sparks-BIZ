@@ -11,17 +11,17 @@ All figures are from three GB10s joined in a ring, one conversation at a time, g
 | Short prompts | | 10.2 tok/s | 17 to 18 tok/s in chat¹ |
 | After 32,000 tokens | 207 tok/s | 9.0 | depends on the text |
 | After 128,000 tokens² | 192 | 8.7 | depends on the text |
-| After 85,000 tokens | **259 and 265** on this recipe's engine | | depends on the text |
-| After 1,000,000 tokens | 116 to 119; **193** on this recipe's engine³ | 8.0 | 20.8 and 22.6 on answers in list form |
+| After 85,000 tokens | 259 and 265 on 0.1.4's engine; **261** on this one | | depends on the text |
+| After 1,000,000 tokens | 116 to 119; 193 on 0.1.4's engine, **204** on this one³ | 8.0 | 20.8 and 22.6 on answers in list form |
 
-¹ Eight chats of 384 tokens each, all tokens over all seconds, the wait for the first token included, thinking at `max`: 17.9 in two launches with this recipe's settings, from 15.8 (everyday advice) to 24.3 (worked arithmetic). One machine lowered its clock during the last two chats of the second launch. An undivided BF16 cache gave 20.3, but it leaves no room for a long context. Two later launches gave 17.0 ([below](#at-high-and-with-sparkdash)) and 17.7. All this was on the engine before this one. This version's wrote four such chats at the same speed, within half a per cent.
+¹ Eight chats of 384 tokens each, all tokens over all seconds, the wait for the first token included, thinking at `max`: 17.9 in two launches with this recipe's settings, from 15.8 (everyday advice) to 24.3 (worked arithmetic). One machine lowered its clock during the last two chats of the second launch. An undivided BF16 cache gave 20.3, but it leaves no room for a long context. Two later launches gave 17.0 ([below](#at-high-and-with-sparkdash)) and 17.7. All this was on 0.1.3's engine. 0.1.4's wrote four such chats at the same speed, within half a per cent, and this one's wrote them 1 to 3% faster, in one launch.
 
-² One machine lowered its clock during this run. The rows for 32,000 and 128,000 tokens were measured with room for 135,168 tokens and E4M3 keys; with room for a million, 32,000 tokens gave 204 and 8.85 tok/s. All prompt speeds in this table but the bold ones are from before two of the changes [below](#what-helped); the engine this recipe locks reads faster.
+² One machine lowered its clock during this run. The rows for 32,000 and 128,000 tokens were measured with room for 135,168 tokens and E4M3 keys; with room for a million, 32,000 tokens gave 204 and 8.85 tok/s. The prompt speeds that name no engine are from before three of the changes [below](#what-helped); the engine this recipe locks reads faster.
 
-³ One run: 1,000,008 tokens in 5,187 s. The same text took the engine before this one 7,030 s and an earlier build 8,422 s. One machine ran at 2,000 MHz instead of 2,200 from the fourth minute on, as one had from the sixth in that run.
+³ One run on each engine: 1,000,008 tokens in 4,910 s on this one (a commit earlier, when [new text](memory.md#what-was-cut-and-what-it-cost) still took 3 to 4% longer), 5,187 s on 0.1.4's, 7,030 s on 0.1.3's and 8,422 s on an earlier build. They were not equally hot. On this engine one machine ran at 2,000 MHz instead of 2,200 from the sixth minute on, and a second after half an hour. Clocks went down in the other runs too, at other times.
 
-- **Reading is the long part.** 4,246 tokens take 16 seconds, 85,000 five and a half minutes, a million just under an hour and a half. The next message in the same conversation reads only what is new, [below](#the-next-message).
-- **Longer prompts read more slowly.** Part of the time grows with the square of the length: of the 86 minutes for a million tokens about 25, where the engine before this one had 56 of 117. That is worked out from the times at 85,199 and 1,000,008 tokens.
+- **Reading is the long part.** 4,246 tokens take 16 seconds, 85,000 about five and a half minutes, a million 1 h 22 min. The next message in the same conversation reads only what is new, [below](#the-next-message).
+- **Longer prompts read more slowly.** Part of the time grows with the square of the length: about 25 of the 86 minutes that a million tokens took on 0.1.4's engine, and 56 of 117 on 0.1.3's. That is worked out from the times at 85,199 and 1,000,008 tokens.
 - **Drafts help most where the text is predictable.** By kind of chat, a round kept from 5.4 tokens (worked arithmetic) down to 2.5 (everyday advice), with DFlash 2 at 4 bits.
 
 ### At `high`, and with SparkDash
@@ -53,11 +53,11 @@ The engine keeps the last conversation in place (`PROMPT_CACHE_GIB=0.5`). From t
 | 8,473 tokens | 52.2 s | 12.7 s |
 | 85,333 tokens | 487.5 s | 18.3 s |
 
-At a million tokens, on this recipe's engine, the first word of the next reply came after 11.1 s, and after 10.9 s for the message after that. Reading from the start had taken 1 h 26 min.
+At a million tokens, on this recipe's engine, the first word of the next reply came after 10.7 s, and after 10.4 s for the message after that. Reading from the start had taken 1 h 22 min.
 
 An agent that sends its whole history every time gains most. One coding task (mini-swe-agent, `high`, the default temperature of 1) took 35 requests and 24 minutes, and its longest prompt was 33,163 tokens. Of all the prompt tokens it sent, 91% were still in place. It wrote at 10.6 tok/s, slower than the short chats; for the last 15 minutes one machine ran at a lower clock.
 
-The table is from a test build that still read a prompt's experts in four passes, and that long read was a slow one: another of the same length took 431 s. On the engine this recipe locks, 85,199 tokens took 321 and 329 s, and the first word of the next message's reply came after 6.1 s.
+The table is from a test build that still read a prompt's experts in four passes, and that long read was a slow one: another of the same length took 431 s. On 0.1.4's engine, 85,199 tokens took 321 and 329 s, and the first word of the next message's reply came after 6.1 s. On this one they took 326 s.
 
 - **It goes on from a multiple of 2,048 tokens,** so up to 2,047 old tokens are read again with the new ones. A conversation shorter than that is read whole.
 - **One conversation is kept.** After another one, a short conversation came back from a small copy, once. Expect a long one to be read from the start.
@@ -85,7 +85,8 @@ Each row is that one change, in and out, on this model. The two RDMA rows are ex
 | Change | Effect | Launches each way | Where it is |
 |---|---|---|---|
 | Send a prompt's cache rows over RDMA, in pieces | prompts +36% at a million tokens (7,030 to 5,187 s), +3% at 85,199 (335 to 325 s), the same text | 1; 2 at 85,199 | this recipe's engine, with `TF_ROCE=1` |
-| Read the experts' files on several threads, past the page cache | a start in 108 s, not 368 | 2 | this recipe's engine; [#12799](https://github.com/ashhart/TensorFold/pull/12799) |
+| Fetch the cache rows for the next layers while these compute | prompts +6% at a million tokens (5,187 to 4,910 s), the same text; +6 and +7% at 85,199 when made to fetch what a million needs, otherwise none we can see there; 0.34 GiB more on each machine | 1; 2 at 85,199 | this recipe's engine, `TF_GLM_KV_AHEAD=1` |
+| Read the experts' files on several threads, past the page cache | a start in 108 s, not 368 | 2 | `main` ([#12799](https://github.com/ashhart/TensorFold/pull/12799)) |
 | Run a prompt chunk's experts in one pass, not four | prompts +26% at 85,199 tokens (412.6 to 326.6 s, with the engine's timers on), the same text | 1 | `main` ([#12673](https://github.com/ashhart/TensorFold/pull/12673)) |
 | Quantize an expert's input once a prompt chunk, not once a launch | prompts +14 to 16% | 2 | TensorFold `main` ([#12232](https://github.com/ashhart/TensorFold/pull/12232)) |
 | Check 2 to 8 drafted tokens with the kernels for one | chats with drafts +14% | 2 | `main` ([#12230](https://github.com/ashhart/TensorFold/pull/12230)) |
