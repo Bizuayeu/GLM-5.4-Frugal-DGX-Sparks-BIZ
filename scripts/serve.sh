@@ -19,7 +19,7 @@ set -a
 . "$site"
 set +a
 
-for v in DRAFTS TF_GLM_KV_RANKS TF_GLM_EMBED_FILE TF_GLM_DSA_COLUMNS TF_ROCE TF_GLM_COPIES TF_GLM_PRICED_WINDOWS TF_GLM_DRAFT_NOISE; do
+for v in DRAFTS TF_GLM_KV_RANKS TF_GLM_KV_AHEAD TF_GLM_EMBED_FILE TF_GLM_DSA_COLUMNS TF_ROCE TF_GLM_COPIES TF_GLM_PRICED_WINDOWS TF_GLM_DRAFT_NOISE; do
   case ${!v-unset} in 0 | 1 | unset) ;; *) refuse "$v is 1 or 0, not '${!v}'" ;; esac
 done
 for v in MASTER CHECKPOINT CONTEXT PARALLEL MAX_TOKENS PROMPT_CACHE_GIB FLOOR_GIB NCCL_SOCKET_IFNAME NCCL_IB_HCA; do
@@ -27,7 +27,7 @@ for v in MASTER CHECKPOINT CONTEXT PARALLEL MAX_TOKENS PROMPT_CACHE_GIB FLOOR_GI
 done
 case " $*" in *" --parallel"*) refuse "set PARALLEL in $site, not --parallel" ;; esac
 [ "${TF_GLM_KV_RANKS-}" != 1 ] || [ "$PARALLEL" = 1 ] ||
-  refuse "PARALLEL is 1 while TF_GLM_KV_RANKS=1, not '$PARALLEL': the engine would mix the conversations and report no error"
+  refuse "PARALLEL is 1 while TF_GLM_KV_RANKS=1, not '$PARALLEL': the divided cache holds one conversation"
 [[ $FLOOR_GIB =~ ^[0-9]+$ ]] || refuse "FLOOR_GIB is a whole number, not '$FLOOR_GIB'"
 
 engine=${ENGINE:-$here/state/engine/tensorfold-native}
