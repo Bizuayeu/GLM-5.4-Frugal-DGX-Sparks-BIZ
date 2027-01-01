@@ -229,9 +229,9 @@ class Scripts(unittest.TestCase):
         awk = self.dir / "bin" / "awk"  # check's own reading of /proc/meminfo: 1 GiB
         awk.write_text("#!/usr/bin/env bash\necho 1\n")
         awk.chmod(0o755)
-        self.assertIn("a start needs 115 GiB available", self.cluster("check").stdout)
+        self.assertIn("a start needs 116 GiB available", self.cluster("check").stdout)
         self.edit("PORT=", "CONTEXT=100000\nPORT=")
-        self.assertIn("a start needs 106 GiB available", self.cluster("check").stdout)
+        self.assertIn("a start needs 107 GiB available", self.cluster("check").stdout)
 
 
 # pgrep and pkill over the processes whose working folder is this host's: three machines on one

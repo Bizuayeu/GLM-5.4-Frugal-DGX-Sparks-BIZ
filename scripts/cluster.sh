@@ -15,7 +15,7 @@ unset HOST   # some shells export one of their own
 read -r -a H <<< "$HOSTS"
 [ ${#H[@]} = 3 ] || { echo "cluster.sh: HOSTS names ${#H[@]} machines, not 3" >&2; exit 2; }
 SSH=${SSH:-ssh -o BatchMode=yes -o ConnectTimeout=20}
-NEED_GIB=${NEED_GIB:-$((115 - (1048576 - ${CONTEXT:-1048576}) / 104410))}   # available before a start: 115 with a million tokens of cache, 1 less for each 104,410 tokens (10,284 bytes each)
+NEED_GIB=${NEED_GIB:-$((116 - (1048576 - ${CONTEXT:-1048576}) / 104410))}   # available before a start: 116 with a million tokens of cache, 1 less for each 104,410 tokens (10,284 bytes each)
 on() { $SSH "${H[$1]}" "cd $CHECKOUT && $2" < /dev/null; }
 ranks() { on "$1" "pgrep -of '[s]cripts/serve.sh $1 state/site.env' | wc -l"; }   # 1 or 0: this recipe's own, no other engine, and not serve.sh's children
 [ "${HOST:=127.0.0.1}" != 0.0.0.0 ] || HOST=127.0.0.1
