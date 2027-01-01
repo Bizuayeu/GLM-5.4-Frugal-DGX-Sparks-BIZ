@@ -2,7 +2,7 @@
   "engine": {
     "repo": "https://github.com/Bizuayeu/TensorFold.git",
     "branch": "glm54-tfq6-cache",
-    "ref": "20c38cba768fc8d67d010fdbdac6ae70416f8c79"
+    "ref": "62cb7b3853ad633449dd2258ad287f982e4bb7b0"
   },
   "zig": {
     "version": "0.17.0",
