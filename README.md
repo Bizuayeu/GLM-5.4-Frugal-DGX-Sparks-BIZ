@@ -4,6 +4,8 @@
 
 GLM-5.4 has 754 billion weights. This recipe runs it on three GB10 systems (DGX Spark or compatible, 128 GB each), for one person, with a context of up to a million tokens. It uses [TensorFold](https://github.com/ashhart/TensorFold) as the engine and weights quantized with [TFQ](https://github.com/ashhart/TFQ).
 
+**Experimental.** The engine is our own branch of TensorFold, not a release of it. A million tokens on three machines need a cache at 4.5 bits a value, and TensorFold takes only caches that lose nothing ([its decision](https://github.com/ashhart/TensorFold/pull/12453#issuecomment-8282376242)). So this recipe stays on the branch. We check each version on our three machines before it goes out.
+
 | | |
 |---|---|
 | Machines | three GB10s, their QSFP ports joined in a ring |

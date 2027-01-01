@@ -4,6 +4,8 @@
 
 GLM-5.4 の重みは 7,540 億個あります。このレシピは、それを GB10 3 台（DGX Spark か互換機、1 台 128 GB）で動かします。1 人で使う形で、文脈は 100 万トークンまでです。エンジンは [TensorFold](https://github.com/ashhart/TensorFold)、重みは [TFQ](https://github.com/ashhart/TFQ) で量子化した物を使います。
 
+**実験的な位置づけ（Experimental）です。** エンジンは TensorFold の公式の版ではなく、こちらの開発版のブランチです。3 台に 100 万トークンを載せるには 1 値 4.5 bit の KV が要りますが、TensorFold は値を落とさない KV だけを受け入れます（[上流の決め](https://github.com/ashhart/TensorFold/pull/12453#issuecomment-8282376242)）。そのため、このレシピは開発版を使い続けます。どの版も、公開の前に 3 台で確かめています。
+
 | | |
 |---|---|
 | 機械 | GB10 3 台。QSFP の口どうしを輪につなぐ |

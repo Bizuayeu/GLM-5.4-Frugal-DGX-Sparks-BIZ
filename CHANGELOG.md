@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.8
+
+- The README says that this recipe is experimental, and why: a million tokens on three machines need a cache that TensorFold does not take, so the engine stays our own branch. Only the README changes. The engine, the scripts and the settings are those of 0.1.7, so there is nothing to build again.
+
 ## 0.1.7
 
 - **The GPU no longer reads the token table's file itself.** That table turns each token of the text into numbers, and the recipe leaves it in its file (`TF_GLM_EMBED_FILE=1`). On a GB10, a GPU that reads a file's pages straight from the system's memory can rarely get another page's bytes. [NVIDIA has known since December](https://forums.developer.nvidia.com/t/gb10-dgx-spark-gpu-reads-of-an-ext4-file-mapping-through-ats-sometimes-return-another-pages-bytes-when-the-access-has-to-fault/391122), and we have seen no fix yet. We met it in a development engine, never in a release of this recipe, where it changed replies of GLM-5.3-Flash.
