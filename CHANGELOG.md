@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.9
+
+- `cluster.sh`'s `check` goes on to the other machines after one that differs from rank 0. It ended there, so a second machine that differed, or had too little memory free, showed only in the next run. What it said of the first one was right, and so was its exit status. `start` makes the same check and did look at all three.
+- Nothing else changes: the engine and the settings are those of 0.1.8, so there is nothing to build again. Only the machine you run `cluster.sh` from needs the new file.
+
 ## 0.1.8
 
 - The README says that this recipe is experimental, and why: a million tokens on three machines need a cache that TensorFold does not take, so the engine stays our own branch. Only the README changes. The engine, the scripts and the settings are those of 0.1.7, so there is nothing to build again.

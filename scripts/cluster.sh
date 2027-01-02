@@ -33,7 +33,7 @@ check() {
     [ -n "$first" ] || first=$got
     if [ "$got" != "$first" ]; then
       echo "rank $r ${H[$r]} differs from rank 0:"
-      diff <(echo "$first") <(echo "$got") | sed 's/^/   /' | head -n 6
+      diff <(echo "$first") <(echo "$got") | sed 's/^/   /' | head -n 6 || true   # diff's 1 would end the check before the other machines
       bad=1
     fi
     free=$(on "$r" "awk '/^MemAvailable/ { print int(\$2 / 1048576) }' /proc/meminfo")

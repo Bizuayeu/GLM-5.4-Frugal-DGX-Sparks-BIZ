@@ -221,6 +221,11 @@ class Scripts(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("rank 1 h1 differs from rank 0", r.stdout)
         self.assertIn("config/tp3.env", r.stdout)
+        (self.repo("h2") / "state" / "rank.key").write_text("x" * 44)
+        out = self.cluster("check").stdout  # a machine that differs does not end the look at the others
+        self.assertIn("rank 1 h1: ", out)
+        self.assertIn("rank 2 h2 differs from rank 0", out)
+        self.assertIn("state/rank.key", out)
         self.env["NEED_GIB"] = "9999"
         self.assertIn("a start needs 9999 GiB available", self.cluster("start").stdout)
 
